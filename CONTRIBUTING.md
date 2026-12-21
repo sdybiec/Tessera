@@ -96,6 +96,53 @@ from 10 s apart, backing off to at most 5 minutes (the resolver retries 429 and 
 A cold build downloads a lot, and Central rate-limits busy addresses, CI runners among them, with 429 Too Many
 Requests; without the retries one of those fails the build before it compiles anything.
 
+## Working in Eclipse
+
+The Maven build is the source of truth, and Eclipse reads it through m2e, which every Eclipse IDE package includes.
+Eclipse's own project files (`.project`, `.classpath`, `.settings`) are not committed: m2e makes them on import.
+[`tessera.setup`](tessera.setup) does all of the steps below from the Eclipse Installer (see the end of this
+section).
+
+You need an Eclipse 2026-09 or later, run on JDK 21, with JDK 17 also installed, since the library compiles for 17.
+The *Eclipse Modeling Tools* package adds the Ecore and genmodel editors, which you need only to change a model.
+
+**The library.** File → Import → Maven → Existing Maven Projects, with the repository as the root directory. Select
+`/pom.xml`, and `samples/project-tracker/pom.xml` if you want the sample. Keep the project names m2e gives,
+`partitioning` for the library: the editor sample's genmodel finds the editor templates at
+`platform:/resource/partitioning/templates/emf-editor`.
+
+- `src/experiments` (the benchmark harness and the equivalence runner) is a source folder like the others: the
+  build adds it with `build-helper-maven-plugin`, which m2e follows.
+- **The EMF Transaction strategy** (`src/emf-transaction`) is compiled only under the `emf-transaction` profile. In
+  Project → Properties → Maven → Active Maven Profiles, enter `emf-transaction`, then Maven → Update Project. Its
+  sources and tests appear, and EMF Transaction resolves from `lib/repo` (see
+  [EMF Transaction strategy](#emf-transaction-strategy-opt-in)). Clear the profile to work as `mvn test` builds.
+- Run the tests with Run As → JUnit Test on `src/test/java`, or on one class. The equivalence tests and the
+  property tests run as they do under Maven, with their defaults.
+- The `codegen`, `pit`, `bump` and release profiles are for the command line; leave them off in Eclipse.
+
+**The generated editor** (`samples/project-tracker-editor`) is four Eclipse plug-ins built with Tycho:
+
+1. Import them as Maven projects too: select `samples/project-tracker-editor/pom.xml` and its four modules (not
+   `generator`, which only regenerates their code). m2e sets them up as plug-in projects through its PDE
+   integration, *M2E - PDE Integration* in the Eclipse release repository; install it first if your package lacks it.
+2. Open [`tracker-editor.target`](samples/project-tracker-editor/tracker-editor.target) and click *Set as Active
+   Target Platform*. It holds the Eclipse release and Tessera's bundle that the Tycho build uses, from
+   `download.eclipse.org` and Maven Central.
+3. Run the editor with Run As → Eclipse Application on `tracker.editor`, and its test with Run As → JUnit Plug-in
+   Test on `tracker.editor.tests`.
+
+To regenerate its code in Eclipse, open `tracker/model/tracker.genmodel` and use Generate All; the result should be
+what `samples/project-tracker-editor/regenerate.sh --check` accepts, as CI checks.
+
+**With the Eclipse Installer.** In the installer's advanced mode, add [`tessera.setup`](tessera.setup) to the
+*Projects* page with the green plus, by its raw URL
+(`https://raw.githubusercontent.com/sdybiec/Tessera/main/tessera.setup`) or from a clone; choose *Eclipse Modeling
+Tools* on the *Product* page. The setup asks for a JDK 17 and a JDK 21, installs m2e with its PDE integration, PDE
+and the EMF SDK if the package lacks them, clones the repository, imports the library, both samples and the editor's
+plug-ins with the project names above, and makes `tracker-editor.target` the target platform. It leaves the
+`emf-transaction` profile off; turn it on as above.
+
 ## Docs site
 
 The Markdown under `docs/` (plus the root README, CONTRIBUTING and RELEASING) also builds a docs
