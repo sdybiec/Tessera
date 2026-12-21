@@ -948,7 +948,7 @@ A typical local store looks like:
   xref-index-<hh>.sxmi
   location-index-<hh>.sxmi
   sidecar-format.properties
-  journal/        pending <save>.journal and <save>.<i>.staged files; normally empty
+  journal/                  pending journal and staged files; normally empty
 ```
 
 Each catalog or index is split into up to 256 XMI shards. The catalog maps partition IDs to model IDs, the
