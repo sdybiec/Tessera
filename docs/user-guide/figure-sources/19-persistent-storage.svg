@@ -6,7 +6,7 @@
 <polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="60" y="212" width="600" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
 <text x="80" y="251.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Partition resources</text>
-<text x="80" y="288.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Illustrative names, derived from stable IDs</text>
+<text x="80" y="288.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Illustrative; real names encode stable IDs</text>
 <rect x="87" y="310" width="545" height="91" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
 <text x="359.5" y="347.86" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#205EAA" text-anchor="middle">R.xmi</text>
 <text x="359.5" y="378.59" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Portfolio</text>
@@ -28,8 +28,8 @@
 <text x="767" y="427.99" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">P-A, P-B, P-C → R</text>
 <rect x="746" y="474" width="756" height="143" rx="12" fill="#FFFFFF" stroke="#205EAA" stroke-width="2"/>
 <text x="767" y="508.38" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#205EAA" text-anchor="start">Reverse-reference index</text>
-<text x="767" y="547.30" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Target → incoming referrers</text>
-<text x="767" y="589.99" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">A1 ← B1.dependency</text>
+<text x="767" y="547.30" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Per partition: outgoing references</text>
+<text x="767" y="589.99" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">P-B: B1.dependsOn → A1</text>
 <rect x="746" y="636" width="756" height="143" rx="12" fill="#FFFFFF" stroke="#205EAA" stroke-width="2"/>
 <text x="767" y="670.38" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#205EAA" text-anchor="start">Object-location index</text>
 <text x="767" y="709.30" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Relocated object ID → current partition</text>

@@ -7,12 +7,14 @@
 
 **Scalable persistence for Eclipse Modeling Framework models**
 
-Guide revision 2.0; 21 December 2026
+For EMF application developers, solution architects and operators.
+
+Guide revision 2.1; 21 December 2026
 
 This guide describes Tessera 2.6.0, the current release. Where a feature arrived after 2.0, the guide names the
 release that introduced it: the save journal, eviction events and the EMF.Edit helpers arrived in 2.5.0, and 2.6.0
 added the `saved()` lifecycle callback and stricter stale-write checks. (Release 2.4.0 was never published; its
-changes shipped in 2.5.0.) For EMF application developers, solution architects and operators.
+changes shipped in 2.5.0.)
 
 ![Work with the pieces. Preserve the whole.: A tessellated portfolio remains an integrated mosaic. A subset of its tiles becomes the active working set.](user-guide/figures/01-tessera-mosaic.svg)
 
@@ -101,9 +103,16 @@ non-containment dependency crosses from Task B1 to Task A1.
 | Fragment root | Object that begins a partition; its stable ID identifies that partition |
 | Fragmenting reference | Containment feature whose child objects become partition roots |
 | Resident partition | Resource with its object graph currently loaded |
-| Proxy | EMF stand-in carrying a URI for an object in another resource |
+| Proxy | EMF stand-in carrying a URI for an object in another resource, resolved when navigated |
+| Dead copy | An object of an evicted partition: it has become a proxy that keeps its last-loaded values, and a reload creates a new object in its place |
 | Dirty partition | Partition with changes not yet persisted |
+| Operation | A unit of work on the manager, `manager.operation()`, inside which changed partitions are not evicted |
+| Access boundary | Where model code runs: an operation under plain access, or a transaction or command under EMF Transaction |
+| Hold | A scope, `manager.hold(object)`, that keeps an object's partition loaded while it is open |
+| Eviction budget | The resident partitions (by count or estimated bytes) an installed eviction manager tries to stay within |
+| Store | Where partitions are persisted: a local directory, or an object store such as S3 |
 | Sidecars | Persisted catalog and indexes for model membership, references and object location |
+| Save journal | Since 2.5.0, the record a save writes under `journal/` before changing any file, so an interrupted save can be completed or discarded |
 
 ### 3. How the framework works
 
@@ -158,8 +167,8 @@ I/O when cold. A broad scan that touches almost everything gains less from local
 #### Evidence from the project
 
 The repository's confirmatory experiments compare one XMI resource, EMF manually split into the same layout, and
-Tessera. The following results are reported for version 2.0.1, on a dedicated workstation, using plain EMF access, the
-study's SHARDED hub policy, a 1 GiB heap, and medians of forked JVM runs. Memory used a fixed working set of eight hot
+Tessera. The following results are reported for version 2.0.1, on a dedicated workstation, using plain EMF access, a 1
+GiB heap, and medians of forked JVM runs. Memory used a fixed working set of eight hot
 branches and a budget of 64 resident partitions in the split modes.
 
 | Metric at 1,000,051 objects | Monolith | Hand-split EMF | Tessera |
@@ -213,8 +222,10 @@ targets Java 17 and depends on EMF common 2.43.0, Ecore 2.40.0 and Ecore XMI 2.3
 EMF version already supplied by your application.
 
 The project is licensed under EPL-2.0. Since 1.1.0, releases are published to Maven Central; since 2.0.0, the JAR is
-also an OSGi bundle named `com.humanfactor.emf.partitioning`. The normal artifact uses plain EMF; the optional EMF
-Transaction implementation is built using a separate Maven profile.
+also an OSGi bundle named `com.humanfactor.emf.partitioning`. The artifact on Maven Central contains only the
+plain-EMF access strategy. The EMF Transaction strategy (§12) is compiled only under the `emf-transaction` Maven
+profile, and EMF Transaction itself is not on Maven Central: to use it, build Tessera from source with `mvn
+-Pemf-transaction install` and supply EMF Transaction 1.10 yourself, for example from an Eclipse target platform.
 
 For a Maven application add:
 
@@ -228,7 +239,6 @@ For a Maven application add:
 
 See [POM](../pom.xml) and [releases](https://github.com/sdybiec/Tessera/releases). For Eclipse RCP/Equinox, install
 the OSGi bundle into a Java 17+ target that provides EMF common, Ecore and Ecore XMI (as in Eclipse 2025-09 or later).
-The standard artifact omits the optional transaction source profile.
 
 #### Run the standalone sample (recommended)
 
@@ -258,6 +268,10 @@ used in the figures):
 
 The sample prints the directory containing the XMI partitions, using a temporary directory by default. You can also
 run `mvn -q exec:java "-Dexec.args=/path/to/new/store"` to select a fresh directory. Use a fresh path for each run.
+
+The sample is deliberately small: it runs on one thread, installs no eviction manager, uses no operation scopes, and
+unloads partition resources itself to show a cold load. A real application should follow §8 (an operation for each
+unit of work) and never unload partition resources directly; eviction and `releaseModel` do that.
 
 Reference: [Project Tracker sample and code](../samples/project-tracker).
 
@@ -289,12 +303,26 @@ may continue to use your own EMF code generator.
 ### 7. Configure a manager and partition a model
 
 The following snippets use the Project Tracker types from the sample. They illustrate integration rather than a
-complete application. Start by copying the sample for the complete, tested version. Imports for ordinary EMF, the
-sample metamodel and Tessera are shown in the sample source.
+complete application; the sample has the complete, tested version of this section. The Tessera classes the guide uses
+are in these packages, all under `com.humanfactor.emf.partitioning`:
 
-![Choose the placement of partition boundaries: Coarse, project-oriented and task-oriented cuts trade off resource overhead, load granularity and cross-partition navigation.](user-guide/figures/07-partitioning-strategies.svg)
+| Package | Classes used in this guide |
+|---|---|
+| `core` | `DefaultPartitionManager`, `Partition`, `PartitionWalk`, `PartitionLifecycleListener`, `StaleWritePolicy`, `StaleObjectException` |
+| `strategy` | `PartitioningStrategy` |
+| `eviction` | `DefaultEvictionManager`, `EvictionEstimators`, `DirtyPolicy`, `EvictionAdvisor`, `FairEvictionManager`, `WeightedEvictionManager` |
+| `store` | `LocalFileSystemStore`, `S3PartitionStore`, `HttpS3Api` |
+| `concurrency` | `ConflictException` |
+| `coordination` | `ObjectStoreLeaseLockService` |
+| `observability` | `PartitioningStatistics`, `StatisticsReport` |
+| `granularity` | `DefaultGranularityController` |
+| `edit` | `TesseraEditingDomain`, `HoldingCommandStack`, `ReportingCommandStack`, `ShownPartitions`, `EvictionRefresher`, `TesseraEditorSupport` |
+| `jface` | `ObjectIdComparer` |
+| `testkit` | `EvictionTestKit` |
 
-**Figure 7. Choose the placement of partition boundaries.** Coarse, project-oriented and task-oriented cuts trade off
+![Choose the placement of partition boundaries: Coarse, aggregate-oriented and fine-grained cuts trade off resource overhead, load granularity and cross-partition navigation.](user-guide/figures/07-partitioning-strategies.svg)
+
+**Figure 7. Choose the placement of partition boundaries.** Coarse, aggregate-oriented and fine-grained cuts trade off
 resource overhead, load granularity and cross-partition navigation.
 
 #### Create a manager and choose the cut
@@ -311,8 +339,10 @@ manager.setStrategy(PartitioningStrategy.newBuilder()
 ```
 
 The manager creates and owns its own ResourceSet. Register the generated EPackage, required URI handlers and load
-options there. Do not replace the manager's XMI or default resource factory; its ID and load-registration behavior is
-important.
+options there. A custom URI handler that passes requests on must pass them to the handlers after itself in
+`getURIHandlers()`; passing them to the first handler other than itself sends a save's request back to Tessera's
+journal, which fails it with an `IllegalStateException`. Do not replace the manager's XMI or default resource factory;
+its ID and load-registration behavior is important.
 
 #### Create and persist a new model
 
@@ -324,6 +354,7 @@ Project project = TrackerFactory.eINSTANCE.createProject();
 project.setName("Project A");
 portfolio.getProjects().add(project);
 
+// A staging resource: partition() moves its contents into the store and never writes source.xmi.
 Resource monolith = manager.resourceSet().createResource(
     base.appendSegment("source.xmi"));
 monolith.getContents().add(portfolio);
@@ -334,8 +365,7 @@ String rootId = root.id();
 
 This creates and persists the root and its project partition. Keep `rootId` in your application's model registry; it
 is the model's persistent entry point, not a Java handle. The input resource is migrated in memory into managed
-resources, not left as the application's live monolith. Use a separate output store and preserve the original source
-file for rollback.
+resources, not left as the application's live monolith.
 
 #### Convert an existing model
 
@@ -345,9 +375,11 @@ file for rollback.
 | Model in another ResourceSet | Move its root into a new resource in the manager's set, then partition | Detaches the root from its old resource; IDs may be regenerated |
 | An already partitioned store | Configure the manager identically, then attachModel(rootId) | Reuses the existing partition layout |
 
-For either monolith path, verify the source has one logical root, fits in heap, and is backed up. Multi-root inputs
-should be normalized or modeled as separately managed trees: the current partition entry point selects the first
-resource root. Transfer ResourceSet-level listeners explicitly; they are not moved automatically. Plan for externally
+For either monolith path, verify the source fits in heap and is backed up, and partition into a separate output store,
+keeping the original file for rollback. **Only the resource's first root is partitioned:** `partition()` takes
+`getContents().get(0)` and then drops the resource, so any other roots are not persisted. Wrap them under one root
+first, or move each into its own resource and partition it as a separate model. Transfer ResourceSet-level listeners
+explicitly; they are not moved automatically. Plan for externally
 referenced IDs, and verify reference resolution after a cold reopen before cutting over. Do not call partition() again
 on an already managed root simply to open it.
 
@@ -370,6 +402,10 @@ try (var op = manager.operation()) {
     manager.save();
 }
 ```
+
+Close every operation with try-with-resources, so it closes on the thread that opened it even when an error occurs. In
+this guide the **access boundary** means such an operation under plain access, or a transaction or command under EMF
+Transaction (§12); model code, including listeners' follow-up work, runs inside one.
 
 The getter may resolve a proxy and load the referenced partition. Do not traverse all projects just to open one. The
 save reconciles any changed partition membership and persists modified resources and relevant index changes. Mutations
@@ -402,8 +438,7 @@ guarantee a save.
 **Figure 9. Incremental saving.** Changing Task B1 makes P-B dirty. Saving persists that partition and affected
 sidecar updates; clean unrelated partitions are not rewritten.
 
-Use Java try-with-resources so the operation closes on the thread that opened it even when an error occurs. Do not
-keep EObjects in long-lived UI state without understanding eviction.
+Do not keep EObjects in long-lived UI state without understanding eviction (§9).
 
 ### 9. Enable eviction and retain only what you need
 
@@ -411,15 +446,19 @@ keep EObjects in long-lived UI state without understanding eviction.
 
 **Memory follows access.** With no eviction manager installed, Tessera lazily loads partitions but does not
 automatically unload them. A focused task that touches only a few partitions can remain small; a full resolving
-traversal, whole-model search or validation can load the entire model, which then stays resident. The research reports
-approximately 90 bytes of Tessera bookkeeping per partition, resident or not, in addition to other resource and proxy
-overhead. The sidecars have a separate estimated default cache budget of 16 MiB, not a cap on the total heap. See the
+traversal, whole-model search or validation can load the entire model, which then stays resident. Every partition
+costs heap whether resident or not: the study measured retained heap growing by about 1.5 KB per partition for Tessera
+(about 0.8 KB for a hand-split model), of which Tessera's own bookkeeping record is about 90 bytes; the rest is the
+resource, proxies and indexes. The sidecars have a separate estimated cache budget, 16 MiB by default, which applies
+between operations, not a cap on the heap: a save that moves objects between partitions reads both indexes whole
+(about 15 MB at 10⁶ objects), and the location index can build a map of every object (about 93 MB at 10⁶ objects)
+while it runs. Leave headroom for these peaks. See the
 [whitepaper discussion](research/whitepaper.md#5-discussion) and [sidecar
 configuration](configuration-guide.md#19-bound-what-the-sidecars-keep).
 
-**The application owns release and ordinary saves.** For idle models call `releaseModel(member)` after any necessary
-save, and drop application-held references. Otherwise a long-running process that continues loading large models can
-exhaust the heap. Closing an ordinary operation does not trigger an eviction-driven save when eviction is disabled.
+**The application owns release and ordinary saves.** For idle models call `releaseModel(member)`, where `member` is
+any partition of the model, after any necessary save, and drop application-held references. Otherwise a long-running
+process that continues loading large models can exhaust the heap.
 
 **Preserving EMF behavior is intentional.** While partitions stay resident, adapters remain attached, repeated
 navigation returns the same Java object, and an application-held reference remains live across operations. Those are
@@ -440,10 +479,9 @@ too high for a 2.x default change.
 - **Failures may surface late.** A generous budget can conceal lifetime assumptions until memory pressure finally
   evicts an object. Exercise a deliberately small budget in development and test retained references, adapters and
   edits across operation boundaries.
-- **Persistence behavior changes.** The default `SAVE_THEN_EVICT` policy can persist dirty partitions to reclaim space
-  when an operation ends. A store conflict during that implicit save is not thrown there: the partitions stay resident
-  and dirty, and the next explicit `save()` reports it. Choose and test the dirty policy and recovery boundary
-  deliberately.
+- **Persistence behavior changes.** The default `SAVE_THEN_EVICT` policy can save dirty partitions to reclaim space
+  when an operation ends, with the conflict handling described in §8. Choose and test the dirty policy and recovery
+  boundary deliberately.
 - **No universal budget or hard heap guarantee exists.** Useful budgets depend on the JVM heap, partition sizes, the
   estimator and protected working set. Application caches, adapters, object references or undo history may keep
   evicted objects alive; see T5 in the [whitepaper discussion](research/whitepaper.md#5-discussion). An eviction
@@ -472,8 +510,9 @@ set beyond the target.
 **Figure 10. The working set changes with navigation.** Attaching the model and navigating B → A → C changes which
 partitions are resident; an eligible least-recently used partition can be evicted.
 
-A retained Java object reference can become stale after eviction: its old EObject becomes a proxy and a new EObject is
-created on reload. Re-navigate from a live root or resolve an ID/URI in an appropriate operation. When identity
+A retained Java object reference becomes a dead copy after eviction: its old EObject becomes a proxy with its
+last-loaded values, and a reload creates a new EObject. Re-navigate from a live root or resolve an ID/URI in an
+appropriate operation. When identity
 matters for an editor or iterator, acquire a scoped hold:
 
 ```java
@@ -488,16 +527,17 @@ try (var op = manager.operation()) {
 }
 ```
 
-Holds count toward the protected budget and release on scope close. They do not prevent refresh, deletion or a merge.
+Held partitions count against the resident budget but are never evicted, so many holds can push residency above it;
+each hold is released when its scope closes. They do not prevent refresh, deletion or a merge.
 Keep the hold narrow and avoid storing strong references to entire object graphs. The default
 `StaleWritePolicy.REJECT` throws `StaleObjectException` on a write to an attribute, containment or one-way reference
 of an evicted object, rather than silently losing the edit. A write to a two-way (opposite) reference on a dead copy
 is not detected and is lost, so re-resolve before editing those.
 
-![Avoid retaining stale EObjects: Do not retain raw EObjects indefinitely. Keep a stable ID or navigation path and reacquire live objects under the access contract.](user-guide/figures/11-stale-object-handles.svg)
+![Avoid retaining stale EObjects: Do not retain raw EObjects indefinitely. Keep a stable ID or navigation path and reacquire live objects inside the access boundary.](user-guide/figures/11-stale-object-handles.svg)
 
 **Figure 11. Avoid retaining stale EObjects.** Do not retain raw EObjects indefinitely. Keep a stable ID or navigation
-path and reacquire live objects under the access contract.
+path and reacquire live objects inside the access boundary.
 
 #### Eviction events and client coordination (2.5.0)
 
@@ -516,12 +556,13 @@ references.
   removeLifecycleListener when disposing the client.
 - **PartitionManager.current(EObject):** returns the live object itself or resolves a dead copy via its
   proxy/location, loading if necessary; returns null when the represented object is gone. Re-resolve before
-  constructing commands and reading retained selections; replace the old reference, handle deletion, and observe the
-  manager’s access contract.
+  constructing commands and reading retained selections; replace the old reference, handle deletion, and stay inside
+  the
+  access boundary.
 
 Listeners run inside the manager call on the initiating thread. They may read, not write; eviction is suspended while
 they run. A read can reload a partition beyond the budget until the next pass. Dispatch SWT/JFace work to the UI
-thread (for example Display.asyncExec), then access the model using the normal operation/transaction boundary. Avoid
+thread (for example Display.asyncExec), then access the model inside the access boundary (§8). Avoid
 repeated full-tree refreshes.
 
 An EMF resource adapter can alternatively observe Resource.RESOURCE__IS_LOADED on each existing and new partition
@@ -546,7 +587,8 @@ try (var op = manager.operation()) {
 ```
 
 The walk starts from a live root obtained inside the current operation. You can use walk.prune() to skip the last
-object's descendants. Close the walk even if it ends early.
+object's descendants. Close the walk even if it ends early. For imports and transformations that write as they go,
+[Batch jobs](batch-jobs.md) has tested patterns and measured peaks.
 
 Full validation, deep copy and export may require the whole graph to reside simultaneously. Prefer
 `manager.validate(loaded)` for validation: Tessera's resolving diagnostician and eviction suspension handle
@@ -653,28 +695,22 @@ environment-gated S3EndpointIntegrationTest; it skips without endpoint configura
 
 #### Save guarantees and simultaneous access
 
-Under plain EMF, share a manager only via one operation at a time. Even edits to supposedly independent partitions
-must not run concurrently outside these operations: all navigation shares the ResourceSet and may trigger eviction.
+Under plain access, threads may share a manager only by doing each unit of work inside `manager.operation()`, which is
+exclusive: it waits for another thread's operation. Even edits to supposedly independent partitions must not run
+concurrently outside operations: all navigation shares the ResourceSet and may trigger eviction.
 Under EMF Transaction, the editing domain governs access. Use separate managers for independent sessions, and only
 coordinate shared-store writers with appropriate backend and application guarantees.
 
 When a store-backed manager saves a stale partition, the optimistic version-token check can reject the write with
-`ConflictException`. In S3 this is enforced on the conditional PUT. For hot partitions, the optional object-store
-lease service supports cooperative writer serialization; all writers must honor the same lease protocol, acquire
-before loading fresh state and renew long-running leases. The compare-and-set remains important. Neither mechanism
+`ConflictException`. In S3 this is enforced on the conditional PUT. For hot partitions, an object-store lease
+serializes writers cooperatively: install it with `manager.installLockService(new ObjectStoreLeaseLockService(s3Api,
+prefix, owner))` and take it with `try (var lease = manager.lockPartition(partitionId, ttl, wait)) { ... }`. All
+writers must honor the same lease protocol, acquire it before loading fresh state, and renew long-running leases (see
+the [configuration guide, §7.1](configuration-guide.md#71-object-store-s3)). The compare-and-set remains important.
+Neither mechanism
 resolves conflicting domain intent.
 
-**Version boundary.** Before 2.5.0, ordinary manager saves write partitions and sidecars separately and then handle
-deletes, without the manifest protocol. Interrupted saves may leave inconsistent persisted state. [ADR
-0018](adr/0018-a-save-commits-through-a-journal.md), shipped in 2.5.0, replaces ADR 0007 for the manager save path.
-The merged implementation uses a save journal, with no change required to the normal save API. This is a process-crash
-recovery guarantee, not a model-wide, isolated database transaction.
-
-Sources: [thread contract ADR 0013](adr/0013-one-thread-at-a-time.md), [ADR
-0007](adr/0007-manifest-single-cas-commit.md),
-[PartitionPersistence](../src/main/java/com/humanfactor/emf/partitioning/core/PartitionPersistence.java),
-[SaveJournal](../src/main/java/com/humanfactor/emf/partitioning/core/SaveJournal.java). The manifest classes remain
-standalone utilities; ordinary manager saves do not use them.
+Sources: [thread contract ADR 0013](adr/0013-one-thread-at-a-time.md).
 
 ![Optimistic concurrency with shared storage: Both sessions read version v1. Session A saves v2; B’s stale conditional write is rejected, and B must refresh and reconcile its intended edit.](user-guide/figures/15-optimistic-concurrency.svg)
 
@@ -691,17 +727,19 @@ store-backed manager still uses version tokens; without a store installed, write
   order. Check conditional write tokens while recording; no final model file is changed yet.
 - **Commit.** Write one .journal file containing the ordered entries and a terminal END record with the entry count.
   Storing the complete journal is the commit point.
-- **Apply.** Replay the entries to their normal target URIs and delete the journal, then the staged files. Replay
-  skips a write whose target already contains the same bytes.
-- **Recover.** The first attach or save of a manager, or a subsequent save of the originating session, completes any
-  pending committed journal and discards uncommitted staging. An unreadable journal or staging file fails open/save
-  rather than being treated as uncommitted.
+- **Apply.** Replay the entries to their normal target URIs. Replay skips a write whose target already contains the
+  same bytes.
+- **Clean up.** Delete the journal, then the staged files.
 
-![Save journal lifecycle: A save of Task B1 in P-B stages changed resources and sidecars, commits with a complete journal, applies entries in place, and cleans up. An interrupted save is discarded before commit or replayed after commit on the next attach or save, subject to the recovery limitations described in §11.](user-guide/figures/16-save-journal-lifecycle.svg)
+**Recovery.** The first attach or save of a manager, or a later save of the session whose save was interrupted,
+completes any pending committed journal and discards uncommitted staging. An unreadable journal or staging file fails
+the open or save rather than being treated as uncommitted.
+
+![Save journal lifecycle: A save of Task B1 in P-B stages changed resources and sidecars, commits with a complete journal, applies entries in place, and cleans up. An interrupted save is discarded before commit or replayed after commit on the next attach or save, subject to the limits described below.](user-guide/figures/16-save-journal-lifecycle.svg)
 
 **Figure 16. Save journal lifecycle.** A save of Task B1 in P-B stages changed resources and sidecars, commits with a
 complete journal, applies entries in place, and cleans up. An interrupted save is discarded before commit or replayed
-after commit on the next attach or save, subject to the recovery limitations described in §11.
+after commit on the next attach or save, subject to the limits described below.
 
 **Failure handling.** A pre-commit staging or journal-write failure is reported; final files are unchanged and the
 edits remain dirty. Ordinary I/O failure applying a committed save is not reported as a failed save: the session reads
@@ -723,14 +761,25 @@ data](research/results/raw/2026-12-17-crash-inside-saves/README.md), [cost
 measurements](research/results/raw/2026-12-17-9a813c4-save-journal-cost/README.md) and [save
 guarantees](partitions.md#3-storage).
 
+**Before 2.5.0** a save wrote partitions, sidecars and deletes one by one, and a crash part way could leave the store
+inconsistent. [ADR 0018](adr/0018-a-save-commits-through-a-journal.md) introduced the journal with no change to the
+save API. It guarantees recovery after a process crash; it is not an isolated, model-wide database transaction. (ADR
+0007's manifest classes remain standalone utilities that manager saves never used.) Sources:
+[PartitionPersistence](../src/main/java/com/humanfactor/emf/partitioning/core/PartitionPersistence.java),
+[SaveJournal](../src/main/java/com/humanfactor/emf/partitioning/core/SaveJournal.java), [ADR
+0007](adr/0007-manifest-single-cas-commit.md).
+
 #### Recover from a stale save
 
-1. Stop and identify the conflicted partition; retain the user's intended change separately from stale EObjects.
+1. Stop, and keep the user's intended change separately from stale EObjects. `ConflictException` carries only a
+   message, which names the partition file or sidecar shard that conflicted.
 2. Determine the version and failure phase. From 2.5.0, a pre-commit failure leaves stored data unchanged; an
    apply-time token conflict can leave other changes applied. Before 2.5.0, even I/O failures can leave torn state.
    Recover or inspect the store before retrying.
-3. For an ordinary single-partition conflict, call `manager.refresh(partition)`. It reloads the stored version and
-   discards the partition's unsaved edits.
+3. For a conflict on a partition you edited, call `manager.refresh(manager.partitionOf(editedObject))`, as the
+   [tutorial](tutorial.md#6-stay-correct-under-concurrent-writers) does. It reloads the stored version and discards
+   that partition's unsaved edits. For a conflict on a sidecar shard, or if you can't tell which partition it was,
+   release and reattach the model instead.
 4. Re-navigate from a live root and evaluate whether the intended edit is still valid against the newer state. Reapply
    only after any business conflict has been resolved; save again.
 5. Refreshing a partition also undoes unsaved merges into it and splits out of it. A partition that was never stored
@@ -764,7 +813,8 @@ representing the same stable ID. Report command failures to the user; do not sup
 
 With the 2.5.0 APIs, advise the eviction manager which live partitions the UI uses, re-resolve a retained selection
 before reads and commands, or listen for eviction and replace/repaint affected views. Combine these as necessary,
-compare viewer elements by object ID, and leave browsing headroom. In the demo, allowing two additional partitions
+compare viewer elements by object ID, and leave browsing headroom. In the repository's SWT/JFace demo editor, allowing
+two additional partitions
 beyond those shown is recommended for a count budget; this is a sizing starting point, not a guarantee. Use a hold
 when a view requires continuous residency.
 
@@ -779,7 +829,7 @@ EMF.Edit and JFace are optional dependencies, so headless users need not install
 - **ReportingCommandStack** reports exceptions to an application-supplied consumer; rethrowing() is useful in tests.
   An ordinary BasicCommandStack may log a failure without alerting the user.
 - **ShownPartitions** implements the advisor. Call show(elements) when selection, visible nodes or open forms change;
-  it replaces the tracked ID set without loading partitions. A stale object contributes the partition named by its
+  it replaces the tracked ID set without loading partitions. A dead copy contributes the partition named by its
   proxy; update the set for moved or newly resolved objects. The advice remains soft.
 - **EvictionRefresher** coalesces lifecycle notifications into one scheduled refresh; construct with
   display::asyncExec and a narrowly scoped view refresh. The optional third constructor argument also refreshes after
@@ -793,8 +843,9 @@ EMF.Edit and JFace are optional dependencies, so headless users need not install
   releasing holds when commands leave history or the stack is flushed. Holds start before a command runs, so its own
   loads can't evict its operands, and since 2.6.0 they are re-taken after each save, so partitions a command created
   stay loaded for undo. The distinct-partition history limit trims oldest commands and reports the number dropped; the
-  newest command is always kept, so one unusually wide command can exceed the limit. Holds add to the protected
-  working set beyond the eviction budget. Override objectsOf for custom commands.
+  newest command is always kept, so one unusually wide command can exceed the limit. Its holds count against the
+  resident
+  budget but are never evicted, so a long history can push residency above it. Override objectsOf for custom commands.
 - **TesseraEditorSupport** wires all of the above into an editor: it opens a `.tessera` store descriptor, builds the
   editing domain on a HoldingCommandStack with the advisor installed, and saves through the manager. The editor
   templates in `templates/emf-editor` generate an EMF editor that uses it; [Adapting a generated editor by
@@ -808,7 +859,7 @@ live selection. Advisors and scoped/history holds reduce avoidable eviction, whi
 
 These helpers address complementary issues, not just eviction notification alone. The following wiring sketch assumes
 the UI has a configured manager, adapter factory, viewer, SWT display and application-defined callbacks. Construct and
-use them within the model-access contract.
+use them inside the access boundary.
 
 ```java
 var stack = new HoldingCommandStack(manager, 8,
@@ -825,11 +876,13 @@ var refresher = new EvictionRefresher(display::asyncExec,
 manager.addLifecycleListener(refresher);
 // On selection/visible-node change, without resolving hidden nodes:
 shown.show(visibleObjects);
-// On editor disposal: remove listener and release history holds.
+// On editor disposal: remove the refresher and release history holds.
 // manager.removeLifecycleListener(refresher); stack.flush();
+// The stack's own save listener stays registered with the manager, so give each
+// editor its own manager (TesseraEditorSupport.close() closes it).
 ```
 
-In refreshVisibleViews, enter the model-access boundary, re-resolve any retained selection with
+In refreshVisibleViews, enter the access boundary, re-resolve any retained selection with
 manager.current(selection), handle null, update the viewer/selection and properties, and avoid touching hidden nodes.
 Generated item providers can resolve all children of a containment merely to label them, leading to load/evict churn.
 Use lazy tree contents or separately stored labels when necessary.
@@ -878,16 +931,17 @@ Choose the strategy at manager creation using `new DefaultPartitionManager(base,
 EmfTransactionModelAccessStrategy::over)`. Use the editing domain the strategy creates
 (`((EmfTransactionModelAccessStrategy) manager.accessStrategy()).editingDomain()`), whose command stack is a
 HistoryCommandStack, for commands, undo and redo; don't use TesseraEditingDomain or HoldingCommandStack there.
-ShownPartitions, ObjectIdComparer, EvictionRefresher and EvictionTestKit work with it as with a plain domain. Commands
-routed through a different stack need integration work; wrap units of work as prescribed and do not assume retained
-undo references survive eviction. The history protects a configurable number of distinct partitions (default 16), and
+ShownPartitions, ObjectIdComparer, EvictionRefresher and EvictionTestKit work with it as with a plain domain. With any
+command stack other than `HistoryCommandStack`, wrap each command in `manager.operation()`, or changed partitions stay
+loaded until a save; and don't assume undo references the application keeps survive eviction. The history protects a
+number of distinct partitions set with `setUndoHistoryPartitionLimit(int)` (default 16), and
 since 2.6.0 only the partitions a command edited, not every partition it read; this consumes resident budget. Install
 eviction before making commands, and size history under that budget. Refresh/release can trim history. Disable undo
 when not needed via the transaction strategy's setUndoEnabled(false).
 
 For RCP views, keep stable IDs or query parameters in long-lived selections, resolve live objects inside the access
-boundary, and hold only active editor objects when necessary. Schedule background jobs around the same manager-access
-contract. Treat in-memory undo/redo and persisted store durability as different concepts.
+boundary, and hold only active editor objects when necessary. Run background jobs inside the same access
+boundary. Treat in-memory undo/redo and persisted store durability as different concepts.
 
 ### 13. Operate models and evolve layout
 
@@ -925,15 +979,19 @@ repartitioning with a coordinated designated writer; let other sessions refresh 
 **Figure 18. Dynamic partition split and merge.** Task B1 is promoted from P-B to a partition rooted at its stable ID
 B1; logical containment is preserved through a proxy. Inline reverses the layout change.
 
-A `DefaultGranularityController` (off by default; call `setEnabled(true)`) can evaluate size, cohesion and cooldown
-metrics and propose/apply split, merge or no action. It has no automatic scheduler; the application supplies a driving
-loop. REBALANCE is not implemented. Use hysteresis and measured access patterns, not size alone.
+A `DefaultGranularityController` can evaluate size, cohesion and cooldown metrics and propose/apply split, merge or no
+action. It does nothing until configured: call `setEnabled(true)`, set its split and merge thresholds (by default it
+never splits or merges), and feed it measurements with `observe(partition, metrics)`. It has no automatic scheduler;
+the application supplies the driving loop. REBALANCE is not implemented. Use hysteresis and measured access patterns,
+not size alone.
 
 To change the whole boundary scheme, simply calling setStrategy() does not re-cut existing data. For a refinement or
 coarsening, use batch splits/merges one aggregate at a time under an eviction budget. For a general redesign that fits
 in memory, load the whole model, consolidate with EcoreUtil.copy, and partition into a separate store using the new
 strategy. Copying may regenerate IDs and needs external-reference migration. A generic out-of-core cross-cutting
-conversion is not supplied. Keep the old store available for rollback and test the new store before switching.
+conversion is not supplied. Keep the old store available for rollback and test the new store before switching. The
+tested procedure is in the [configuration guide, §2.2](configuration-guide.md#22-re-cutting-the-whole-model-offline)
+(`RepartitionWholeModel`).
 
 ### 14. Understand and protect persisted files
 
@@ -968,9 +1026,22 @@ to make an open succeed.
 **Figure 19. The anatomy of the persisted store.** The partition catalog associates partitions with models, the
 reverse-reference index locates referrers, and the location index locates relocated objects.
 
-**Upgrade warning (1.x → 2.x):** older properties shards are read and rewritten into the new XMI format as saved. The
-migration is one-way for stores written by 2.x; back up and verify a cold reopen before retiring the 1.x runtime. See
-[ADR 0017](adr/0017-sidecars-as-sharded-emf-resources.md) and [sidecar guide](sidecars.md).
+#### Upgrading
+
+- **To 2.6:** nothing changes in the store, which 2.5 and 2.6 share. A write to a one-way reference on a dead copy now
+  throws `StaleObjectException` (in 2.5 it was lost with no error). Under EMF Transaction, `HistoryCommandStack` holds
+  for undo only the partitions a command changed.
+- **To 2.5:** the first save by 2.5 or later marks the store `xmi+journal`, after which 2.0 to 2.3 refuse to open it;
+  opening and reading a store changes nothing. **Upgrade every application that shares a store before any of them
+  saves to it with 2.5.** Back up the new `journal/` directory with the rest of the store, and leave its files alone.
+  There is no 2.4.0.
+- **To 2.0:** eviction no longer saves changed partitions in the middle of edits made outside an operation; under
+  plain access, `manager.operation()` is exclusive and is how threads share a manager; a write to a dead copy's
+  attribute or containment throws `StaleObjectException`. The 1.x properties sidecars are read and rewritten as XMI as
+  they are saved, one way; back up and verify a cold reopen before retiring the 1.x runtime. See [ADR
+  0017](adr/0017-sidecars-as-sharded-emf-resources.md) and the [sidecar guide](sidecars.md).
+
+The README's [upgrade notes](../README.md) list every change in full.
 
 ### 15. Monitor and diagnose
 
@@ -1071,10 +1142,19 @@ guarantees.
 | [Project Tracker sample](../samples/project-tracker) | You need a standalone application reference |
 | [Configuration and operations guide](configuration-guide.md) | You need detailed setup, memory tuning and backends |
 | [Specification](emf-model-partitioning-spec.md) | You need design rationale, invariants and extension requirements |
+| [How Tessera manages partitions](partitions.md) | You want the state, lifecycle and storage model behind this guide |
+| [Architecture](architecture.md) | You want the components and their interactions |
+| [Sidecar shards](sidecars.md) | You need to size or tune the catalog and indexes |
+| [Batch jobs](batch-jobs.md) | You import or transform large models under a budget |
+| [EMF.Edit applications](emf-edit-guide.md) | You adapt an EMF.Edit or RCP editor to eviction |
+| [Adapting a generated editor](generated-editor-recipe.md) | Your generated editor has hand edits |
+| [Testing under eviction](eviction-test-kit.md) | You test your application with EvictionTestKit |
+| [Workbench](workbench.md) | You profile cuts or benchmark budgets |
 | [Code tour](code-tour.md) | You want to modify the framework |
-| [Javadoc](api/index.html) | You need exact public method signatures |
+| [Javadoc](https://sdybiec.github.io/Tessera/api/) | You need exact public method signatures |
 | [Contribution guide](../CONTRIBUTING.md) | You want to run the larger test suites, codegen or docs build |
 
-**Review scope:** This revision was checked against Tessera 2.6.0's source, tests and documentation. The performance
+**Review scope:** Revision 2.1 applies an editorial review of 2.0. This revision was checked against Tessera 2.6.0's
+source, tests and documentation. The performance
 figures are the study's, measured on release 2.0.1. The code examples were checked against the current API but not run
 as written; the tested versions are in the tutorial, the configuration guide and the sample.
