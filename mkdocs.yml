@@ -113,9 +113,13 @@ nav:
       - Releasing: releasing.md
       - License: license.md
 
+# docs/user-guide/README.md is for readers of the repository: on the site it would become the index of
+# user-guide/ and take the address of user-guide.md, the guide itself.
+exclude_docs: |
+  user-guide/README.md
+
 not_in_nav: |
   diagrams/README.md
-  user-guide/README.md
   research/README.md
   research/deviations.md
   research/compatibility-matrix.md
