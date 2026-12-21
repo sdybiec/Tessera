@@ -11,3 +11,5 @@ To change a figure, edit its source, then outline it into `figures/` with Inksca
 ```bash
 inkscape figure-sources/NN-name.svg --export-text-to-path --export-plain-svg --export-filename=figures/NN-name.svg
 ```
+
+The Word and PDF editions are built from the guide by [`tools/user-guide/build.py`](../../tools/user-guide/README.md).

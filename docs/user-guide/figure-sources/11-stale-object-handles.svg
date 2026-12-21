@@ -31,7 +31,7 @@
 <text x="800.0" y="483.30" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#B6383C" text-anchor="middle">Stale handle</text>
 <rect x="595" y="700" width="410" height="102" rx="14" fill="#FBE9EA" stroke="#B6383C" stroke-width="2"/>
 <text x="612" y="733.25" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#B6383C" text-anchor="start">Do not reuse</text>
-<text x="612" y="775.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#17283D" text-anchor="start">Re-access may fail as stale.</text>
+<text x="612" y="775.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#17283D" text-anchor="start">Reads stale; writes throw or are lost.</text>
 <rect x="1060" y="213" width="480" height="622" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
 <text x="1080" y="252.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">3  Reacquire</text>
 <text x="1080" y="289.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">New operation begins</text>

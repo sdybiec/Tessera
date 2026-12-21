@@ -22,7 +22,7 @@
 <polyline points="1370,287 1370,844" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
 <polyline points="208,345 595,345" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="581.70,351.93 595.00,345.00 581.70,338.07" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="401.5" y="331.36" font-family="Cascadia Mono, monospace" font-size="17" font-weight="400" fill="#60778B" text-anchor="middle">getDependency()</text>
+<text x="401.5" y="331.36" font-family="Cascadia Mono, monospace" font-size="17" font-weight="400" fill="#60778B" text-anchor="middle">getDependsOn()</text>
 <polyline points="595,420 985,420" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="971.70,426.93 985.00,420.00 971.70,413.07" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="790.0" y="406.36" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#205EAA" text-anchor="middle">Resolve URI for A1</text>
