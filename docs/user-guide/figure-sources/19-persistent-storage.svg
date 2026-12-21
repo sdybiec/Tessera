@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>The anatomy of the persisted store</title><desc>The partition catalog associates partitions with models, the reverse-reference index locates referrers, and the location index locates relocated objects.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 19</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">The anatomy of the persisted store</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">XMI partitions and sharded sidecar indexes support navigation, membership and reference repair.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="212" width="600" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="251.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Partition resources</text>
+<text x="80" y="288.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Illustrative names, derived from stable IDs</text>
+<rect x="87" y="310" width="545" height="91" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="359.5" y="347.86" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#205EAA" text-anchor="middle">R.xmi</text>
+<text x="359.5" y="378.59" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Portfolio</text>
+<rect x="87" y="423" width="545" height="91" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="359.5" y="460.86" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#205EAA" text-anchor="middle">P-A.xmi</text>
+<text x="359.5" y="491.59" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project A · Task A1</text>
+<rect x="87" y="536" width="545" height="91" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="359.5" y="573.85" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#205EAA" text-anchor="middle">P-B.xmi</text>
+<text x="359.5" y="604.60" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project B · Tasks B1, B2</text>
+<rect x="87" y="649" width="545" height="91" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="359.5" y="686.85" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#205EAA" text-anchor="middle">P-C.xmi</text>
+<text x="359.5" y="717.60" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project C · Task C1</text>
+<rect x="710" y="212" width="830" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="730" y="251.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Sidecar metadata</text>
+<text x="730" y="288.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Separate persisted XMI shards</text>
+<rect x="746" y="312" width="756" height="143" rx="12" fill="#FFFFFF" stroke="#205EAA" stroke-width="2"/>
+<text x="767" y="346.38" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#205EAA" text-anchor="start">Partition catalog</text>
+<text x="767" y="385.30" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Partition ID → model ID</text>
+<text x="767" y="427.99" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">P-A, P-B, P-C → R</text>
+<rect x="746" y="474" width="756" height="143" rx="12" fill="#FFFFFF" stroke="#205EAA" stroke-width="2"/>
+<text x="767" y="508.38" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#205EAA" text-anchor="start">Reverse-reference index</text>
+<text x="767" y="547.30" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Target → incoming referrers</text>
+<text x="767" y="589.99" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">A1 ← B1.dependency</text>
+<rect x="746" y="636" width="756" height="143" rx="12" fill="#FFFFFF" stroke="#205EAA" stroke-width="2"/>
+<text x="767" y="670.38" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#205EAA" text-anchor="start">Object-location index</text>
+<text x="767" y="709.30" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Relocated object ID → current partition</text>
+<text x="767" y="751.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">After promotion: B1 → partition B1</text>
+<polyline points="660,418 688,418 688,383 710,383" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="696.70,389.93 710.00,383.00 696.70,376.07" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="660,530 688,530 688,545 710,545" fill="none" stroke="#AC791C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="696.70,551.93 710.00,545.00 696.70,538.07" stroke="#AC791C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="660,643 688,643 688,707 710,707" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="696.70,713.93 710.00,707.00 696.70,700.07" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Sidecars help maintain the model without keeping the complete object graph resident.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Steady-state layout. From 2.5.0, preserve any pending journal/ files and staged writes with the backup.</text></svg>

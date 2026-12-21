@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Resident cost and eviction thresholds</title><desc>Budget and low-water thresholds guide reclamation, while protected partitions can cause temporary overshoot.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 12</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Resident cost and eviction thresholds</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">Illustrative trajectory: loads raise cost, then eligible partitions are reclaimed.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="263" width="1350" height="477" rx="0" fill="#F4F7FA" stroke="none" stroke-width="2"/>
+<polyline points="150,320 1500,320" fill="none" stroke="#A6B7C7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="150,495 1500,495" fill="none" stroke="#A6B7C7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="150,740 1500,740" fill="none" stroke="#A6B7C7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="150,263 150,740 1500,740" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="235.25" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="start">Estimated resident cost</text>
+<polyline points="150,385 1500,385" fill="none" stroke="#B6383C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<rect x="1130" y="342" width="370" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="1492" y="365.49" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#B6383C" text-anchor="end">Configured budget</text>
+<polyline points="150,545 1500,545" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<rect x="1130" y="502" width="370" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="1492" y="525.49" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#60778B" text-anchor="end">Low-water target</text>
+<polyline points="175,675 260,675 260,610 350,610 350,540 470,540 470,443 590,443 590,346 660,346 660,575 770,575 770,505 880,505 880,425 990,425 990,319 1080,319 1080,568 1190,568 1190,493 1300,493 1300,425 1460,425" fill="none" stroke="#157B57" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="660,575 660,725" fill="none" stroke="#157B57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<text x="660.0" y="770.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#157B57" text-anchor="middle">Evict</text>
+<polyline points="1080,568 1080,725" fill="none" stroke="#157B57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<text x="1080.0" y="770.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#157B57" text-anchor="middle">Evict</text>
+<rect x="195" y="283" width="345" height="94" rx="14" fill="#FBE9EA" stroke="#B6383C" stroke-width="2"/>
+<text x="212" y="316.25" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#B6383C" text-anchor="start">Protected working set</text>
+<text x="212" y="354.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#17283D" text-anchor="start">Budget overshoot is possible.</text>
+<polyline points="540,335 590,346" fill="none" stroke="#B6383C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="576.48,349.65 590.00,346.00 579.26,337.02" stroke="#B6383C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="820.0" y="824.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="middle">Application navigation and operation boundaries →</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Eviction is a policy-guided working-set mechanism, not a hard JVM heap limit.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Conceptual trajectory, not benchmark data. Count and calibrated byte budgets have different operational meaning.</text></svg>

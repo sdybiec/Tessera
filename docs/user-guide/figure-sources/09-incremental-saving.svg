@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Incremental saving</title><desc>Changing Task B1 makes P-B dirty. Saving persists that partition and affected sidecar updates; clean unrelated partitions are not rewritten.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 09</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Incremental saving</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">A localized change affects the dirty partition and any necessary metadata, not every resource.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="210" width="1480" height="276" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Stored model before save</text>
+<text x="80" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Edit Task B1 inside Project B</text>
+<rect x="90" y="330" width="330" height="117" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="255.0" y="374.54" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">R</text>
+<text x="255.0" y="417.06" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Portfolio</text>
+<rect x="455" y="330" width="330" height="117" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="620.0" y="374.54" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">P-A</text>
+<text x="620.0" y="417.06" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project A</text>
+<rect x="820" y="330" width="330" height="117" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="985.0" y="374.54" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#B95C14" text-anchor="middle">P-B</text>
+<text x="985.0" y="417.06" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Task B1 modified</text>
+<rect x="1185" y="330" width="330" height="117" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1350.0" y="374.54" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">P-C</text>
+<text x="1350.0" y="417.06" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project C</text>
+<rect x="60" y="540" width="1480" height="296" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="579.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Persistence work</text>
+<text x="80" y="616.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Only the affected resources and metadata need to be written</text>
+<rect x="90" y="649" width="420" height="119" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="300.0" y="693.40" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">Unchanged partitions</text>
+<text x="300.0" y="737.47" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">R · P-A · P-C</text>
+<rect x="590" y="649" width="420" height="119" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="800.0" y="694.03" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#B95C14" text-anchor="middle">Write P-B</text>
+<text x="800.0" y="737.47" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Dirty XMI resource</text>
+<rect x="1090" y="649" width="420" height="119" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1300.0" y="694.03" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">Update sidecars</text>
+<text x="1300.0" y="737.47" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">If affected by the change</text>
+<polyline points="985,447 985,512 800,512 800,649" fill="none" stroke="#B95C14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="792.61,634.81 800.00,649.00 807.39,634.81" stroke="#B95C14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="800,768 800,795 1300,795 1300,768" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1306.93,781.30 1300.00,768.00 1293.07,781.30" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="300.0" y="802.49" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="middle">No serialization needed</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Persist dirty partitions and affected metadata.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">From 2.5.0: stage writes, commit the journal, then apply in place. See §11 for recovery and isolation limits.</text></svg>

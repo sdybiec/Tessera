@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>One model, three representations</title><desc>The portfolio is one logical model. Tessera stores its projects in separate resources and loads only the active partitions.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 03</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">One model, three representations</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">Logical EMF containment is preserved while storage and memory are managed independently.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="207" width="570" height="644" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="246.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Logical domain model</text>
+<text x="80" y="283.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">One containment tree</text>
+<rect x="238.9" y="330" width="214.2" height="64" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="346.0" y="361.56" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">Portfolio</text>
+<text x="346.0" y="379.43" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">R</text>
+<polyline points="346.0,394 346.0,479.0" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="176.0,479.0 516.0,479.0" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="176.0,479.0 176.0,501.0" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="104.6" y="501.0" width="142.8" height="62" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="176.0" y="538.93" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#17283D" text-anchor="middle">Project A</text>
+<polyline points="176.0,563.0 176.0,667.5" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="104.6" y="667.5" width="142.8" height="62" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="176.0" y="705.12" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#17283D" text-anchor="middle">Task A1</text>
+<polyline points="346.0,479.0 346.0,501.0" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="274.6" y="501.0" width="142.8" height="62" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="346.0" y="538.93" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#17283D" text-anchor="middle">Project B</text>
+<polyline points="346.0,563.0 346.0,667.5" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="274.6" y="667.5" width="142.8" height="62" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="346.0" y="705.12" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#17283D" text-anchor="middle">Task B1</text>
+<polyline points="516.0,479.0 516.0,501.0" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="444.6" y="501.0" width="142.8" height="62" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="516.0" y="538.93" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#17283D" text-anchor="middle">Project C</text>
+<polyline points="516.0,563.0 516.0,667.5" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="444.6" y="667.5" width="142.8" height="62" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="516.0" y="705.12" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#17283D" text-anchor="middle">Task C1</text>
+<polyline points="346.0,563.0 346.0,580.0 429.4,580.0 429.4,772.5 417.4,772.5" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="274.6" y="741.5" width="142.8" height="62" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="346.0" y="779.12" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#17283D" text-anchor="middle">Task B2</text>
+<polyline points="274.6,698.5 247.4,698.5" fill="none" stroke="#AC791C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="260.70,691.57 247.40,698.50 260.70,705.43" stroke="#AC791C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="674" y="207" width="866" height="310" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="694" y="246.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Persisted resources</text>
+<text x="694" y="283.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Stable fragment-root IDs identify the physical partitions</text>
+<rect x="704" y="341" width="181" height="113" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="794.5" y="384.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">R</text>
+<text x="794.5" y="425.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Portfolio</text>
+<rect x="905" y="341" width="181" height="113" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="995.5" y="384.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">P-A</text>
+<text x="995.5" y="425.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project A</text>
+<rect x="1106" y="341" width="181" height="113" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1196.5" y="384.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">P-B</text>
+<text x="1196.5" y="425.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project B</text>
+<rect x="1307" y="341" width="181" height="113" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1397.5" y="384.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">P-C</text>
+<text x="1397.5" y="425.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Project C</text>
+<polyline points="630,485 651,485 651,364 674,364" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="660.70,370.93 674.00,364.00 660.70,357.07" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="674" y="547" width="866" height="304" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="694" y="586.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Runtime working set</text>
+<text x="694" y="623.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Example after opening Project B; eviction enabled</text>
+<rect x="704" y="669" width="181" height="113" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="794.5" y="712.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#157B57" text-anchor="middle">R</text>
+<text x="794.5" y="753.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="905" y="669" width="181" height="113" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="995.5" y="712.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#53677C" text-anchor="middle">P-A</text>
+<text x="995.5" y="753.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<rect x="1106" y="669" width="181" height="113" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="1196.5" y="712.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#157B57" text-anchor="middle">P-B</text>
+<text x="1196.5" y="753.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="1307" y="669" width="181" height="113" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1397.5" y="712.56" font-family="Cascadia Mono, monospace" font-size="25" font-weight="600" fill="#53677C" text-anchor="middle">P-C</text>
+<text x="1397.5" y="753.22" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<polyline points="1107,517 1107,547" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1100.07,533.70 1107.00,547.00 1113.93,533.70" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">One logical model. Multiple physical resources. An active working set.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Identifiers are illustrative stable IDs; actual XMI filenames are derived from fragment-root IDs.</text></svg>

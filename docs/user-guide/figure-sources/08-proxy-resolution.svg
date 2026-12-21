@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Transparent proxy resolution</title><desc>On a cold reference resolution, Tessera locates and loads P-A. Subsequent navigation may use the resident resource.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 08</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Transparent proxy resolution</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">Following Task B1’s dependency may load P-A; a resident target avoids storage access.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="53" y="212" width="310" height="75" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="208.0" y="245.62" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">Application</text>
+<text x="208.0" y="269.24" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Task B1</text>
+<polyline points="208,287 208,844" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<rect x="440" y="212" width="310" height="75" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="595.0" y="245.62" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">EMF runtime</text>
+<text x="595.0" y="269.24" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Proxy resolution</text>
+<polyline points="595,287 595,844" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<rect x="830" y="212" width="310" height="75" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="985.0" y="245.62" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">Tessera</text>
+<text x="985.0" y="269.24" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">ResourceSet / manager</text>
+<polyline points="985,287 985,844" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<rect x="1215" y="212" width="310" height="75" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1370.0" y="245.62" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">Store</text>
+<text x="1370.0" y="269.24" font-family="Cascadia Mono, monospace" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">P-A.xmi</text>
+<polyline points="1370,287 1370,844" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="208,345 595,345" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="581.70,351.93 595.00,345.00 581.70,338.07" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="401.5" y="331.36" font-family="Cascadia Mono, monospace" font-size="17" font-weight="400" fill="#60778B" text-anchor="middle">getDependency()</text>
+<polyline points="595,420 985,420" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="971.70,426.93 985.00,420.00 971.70,413.07" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="790.0" y="406.36" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#205EAA" text-anchor="middle">Resolve URI for A1</text>
+<rect x="1015" y="444" width="322" height="75" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="1032" y="477.25" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#B95C14" text-anchor="start">Cold target</text>
+<text x="1032" y="506.17" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#17283D" text-anchor="start">P-A not resident</text>
+<polyline points="985,555 1370,555" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.70,561.93 1370.00,555.00 1356.70,548.07" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1177.5" y="541.36" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#205EAA" text-anchor="middle">Read P-A</text>
+<polyline points="1370,620 985,620" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="998.30,613.07 985.00,620.00 998.30,626.93" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1177.5" y="606.36" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#205EAA" text-anchor="middle">XMI bytes</text>
+<rect x="828" y="642" width="314" height="63" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="985.0" y="679.80" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#157B57" text-anchor="middle">Load and resolve A1</text>
+<polyline points="985,755 595,755" fill="none" stroke="#157B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="608.30,748.07 595.00,755.00 608.30,761.93" stroke="#157B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="790.0" y="741.36" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#157B57" text-anchor="middle">Return live EObject</text>
+<polyline points="595,815 208,815" fill="none" stroke="#157B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="221.30,808.07 208.00,815.00 221.30,821.93" stroke="#157B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="401.5" y="801.36" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#157B57" text-anchor="middle">Task A1</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">The application navigates ordinary EMF references.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">If P-A is already resident, resource loading is skipped. Cold opens and evictions govern when reads occur.</text></svg>

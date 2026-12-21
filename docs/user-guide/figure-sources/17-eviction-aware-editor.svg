@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Eviction-aware EMF.Edit client</title><desc>While the user browses, P-B may be evicted and its retained B1 object becomes a dead copy. Lifecycle notification prompts a refresh; re-resolution and stable object ID comparison restore a live selection. Advisors and scoped/history holds reduce avoidable eviction, while command reporting exposes failures.</desc>
+<rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 17</text>
+<text x="79" y="113" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Eviction-aware EMF.Edit client</text>
+<text x="79" y="156" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">ADR 0019 and optional editor helpers (2.5.0) · same Task B1 across eviction and reload.</text>
+<path d="M58,181 L1542,181" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="60" y="212" width="1480" height="360" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="252" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#17283D" text-anchor="start">Selection and view lifecycle</text>
+<text x="80" y="286" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#53677C" text-anchor="start">A browse action loads another partition; a pass may evict P-B.</text>
+<rect x="85" y="310" width="305" height="232" rx="14" fill="#E1F3EC" stroke="#087E5B" stroke-width="2"/>
+<text x="103" y="348" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#087E5B" text-anchor="start">Selection retained</text>
+<text x="103" y="390" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Task B1 · P-B</text>
+<text x="103" y="419" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Live EObject</text>
+<text x="103" y="448" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Viewer / properties</text>
+<path d="M103,489 L372,489" stroke="#087E5B" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+<text x="103" y="520" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#087E5B" text-anchor="start">Stable ID B1</text>
+<rect x="460" y="310" width="305" height="232" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="478" y="348" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#B95C14" text-anchor="start">P-B evicted</text>
+<text x="478" y="390" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Dead copy of B1</text>
+<text x="478" y="419" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Old values; adapters gone</text>
+<text x="478" y="448" font-family="Cascadia Mono, monospace" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">evicted(partitions)</text>
+<path d="M478,489 L747,489" stroke="#B95C14" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+<text x="478" y="520" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#B95C14" text-anchor="start">Callback: read only</text>
+<rect x="835" y="310" width="305" height="232" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="853" y="348" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#205EAA" text-anchor="start">Refresh on UI thread</text>
+<text x="853" y="390" font-family="Cascadia Mono, monospace" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">EvictionRefresher</text>
+<text x="853" y="419" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Coalesced async refresh</text>
+<text x="853" y="448" font-family="Cascadia Mono, monospace" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">current(oldB1)</text>
+<path d="M853,489 L1122,489" stroke="#205EAA" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+<text x="853" y="520" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#205EAA" text-anchor="start">Resolve or handle null</text>
+<rect x="1210" y="310" width="305" height="232" rx="14" fill="#E1F3EC" stroke="#087E5B" stroke-width="2"/>
+<text x="1228" y="348" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#087E5B" text-anchor="start">Live selection</text>
+<text x="1228" y="390" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Reloaded P-B</text>
+<text x="1228" y="419" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">New live B1 EObject</text>
+<text x="1228" y="448" font-family="Cascadia Mono, monospace" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">ObjectIdComparer</text>
+<path d="M1228,489 L1497,489" stroke="#087E5B" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+<text x="1228" y="520" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#087E5B" text-anchor="start">Same stable ID B1</text>
+<path d="M396,427 L453,427" stroke="#205EAA" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<path d="M438,419 L453,427 L438,435" stroke="#205EAA" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<path d="M771,427 L828,427" stroke="#205EAA" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<path d="M813,419 L828,427 L813,435" stroke="#205EAA" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<path d="M1146,427 L1203,427" stroke="#205EAA" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<path d="M1188,419 L1203,427 L1188,435" stroke="#205EAA" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<text x="80" y="627" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#17283D" text-anchor="start">Complementary controls</text>
+<rect x="60" y="655" width="480" height="195" rx="16" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="81" y="694" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#205EAA" text-anchor="start">Retain what is shown</text>
+<text x="81" y="737" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">ShownPartitions / advisor</text>
+<text x="81" y="768" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Soft preference; budget wins.</text>
+<text x="81" y="799" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Hold or pin for a guarantee.</text>
+<rect x="560" y="655" width="480" height="195" rx="16" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="581" y="694" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#205EAA" text-anchor="start">Build and report commands</text>
+<text x="581" y="737" font-family="Cascadia Mono, monospace" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">TesseraEditingDomain</text>
+<text x="581" y="768" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Resolve stale operands at creation.</text>
+<text x="581" y="799" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">ReportingCommandStack surfaces errors.</text>
+<rect x="1060" y="655" width="480" height="195" rx="16" fill="#E1F3EC" stroke="#087E5B" stroke-width="2"/>
+<text x="1081" y="694" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#087E5B" text-anchor="start">Preserve undo and redo</text>
+<text x="1081" y="737" font-family="Cascadia Mono, monospace" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">HoldingCommandStack</text>
+<text x="1081" y="768" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Hold history partitions; trim oldest.</text>
+<text x="1081" y="799" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Budget protected history separately.</text>
+<path d="M58,883 L1542,883" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Retain stable identity, not stale Java identity; refresh only the visible working set.</text>
+<text x="82" y="961" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Lifecycle callbacks run on the initiating thread with eviction suspended. Dispatch UI work and respect model-access boundaries.</text>
+</svg>

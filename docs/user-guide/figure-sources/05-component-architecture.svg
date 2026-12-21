@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Tessera component architecture</title><desc>Applications use EMF domain objects and the PartitionManager. Optional policies, stores and access strategies extend the runtime.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 05</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Tessera component architecture</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">An embeddable Java library extending EMF resource management, navigation and persistence.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="340" y="210" width="920" height="78" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="800.0" y="258.13" font-family="Inter, sans-serif" font-size="29" font-weight="600" fill="#17283D" text-anchor="middle">Java application / Eclipse RCP</text>
+<rect x="80" y="325" width="640" height="78" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="400.0" y="359.99" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">EMF domain objects</text>
+<text x="400.0" y="384.37" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Generated interfaces, EObjects, notifications</text>
+<rect x="880" y="325" width="640" height="78" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1200.0" y="359.99" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#205EAA" text-anchor="middle">Model access API</text>
+<text x="1200.0" y="384.37" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Operation, hold, save, attach, release</text>
+<polyline points="560,288 400,325" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="411.40,315.25 400.00,325.00 414.52,328.75" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="1040,288 1200,325" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1185.48,328.75 1200.00,325.00 1188.60,315.25" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="510" y="441" width="580" height="87" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="800.0" y="478.82" font-family="Cascadia Mono, monospace" font-size="27" font-weight="600" fill="#205EAA" text-anchor="middle">DefaultPartitionManager</text>
+<text x="800.0" y="506.75" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Lifecycle and persistence coordination</text>
+<polyline points="1200,403 1200,484 1090,484" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1103.30,477.07 1090.00,484.00 1103.30,490.93" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="80" y="441" width="385" height="87" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="272.5" y="477.56" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">ResourceSet / URI resolution</text>
+<text x="272.5" y="506.75" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">EMF loading and proxy resolution</text>
+<polyline points="400,403 400,421 273,421 273,441" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266.07,427.70 273.00,441.00 279.93,427.70" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="510,484 465,484" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="478.30,477.07 465.00,484.00 478.30,490.93" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="60" y="582" width="340" height="83" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="230.0" y="617.26" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#205EAA" text-anchor="middle">Partitioning strategy</text>
+<text x="230.0" y="644.91" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Containment cut</text>
+<polyline points="800,528 800,548 230,548 230,582" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="223.54,569.58 230.00,582.00 236.46,569.58" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="440" y="582" width="340" height="83" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="610.0" y="617.26" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#205EAA" text-anchor="middle">Maintenance</text>
+<text x="610.0" y="644.91" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Change tracking</text>
+<polyline points="800,528 800,548 610,548 610,582" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="603.54,569.58 610.00,582.00 616.46,569.58" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="820" y="582" width="340" height="83" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="990.0" y="617.26" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#205EAA" text-anchor="middle">Eviction manager</text>
+<text x="990.0" y="644.91" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Optional policy</text>
+<polyline points="800,528 800,548 990,548 990,582" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="983.54,569.58 990.00,582.00 996.46,569.58" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1200" y="582" width="340" height="83" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1370.0" y="617.26" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#205EAA" text-anchor="middle">Sidecar indexes</text>
+<text x="1370.0" y="644.91" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Catalog, xref, location</text>
+<polyline points="800,528 800,548 1370,548 1370,582" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1363.54,569.58 1370.00,582.00 1376.46,569.58" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="530" y="717" width="540" height="80" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="800.0" y="752.16" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#205EAA" text-anchor="middle">Persistence / optional store</text>
+<text x="800.0" y="777.79" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resource bytes and store-backed writes</text>
+<polyline points="80,484 42,484 42,704 506,704 506,756 530,756" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="517.58,762.46 530.00,756.00 517.58,749.54" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="800,548 800,717" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="793.54,704.58 800.00,717.00 806.46,704.58" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="1360,665 1360,757 1070,757" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1082.42,750.54 1070.00,757.00 1082.42,763.46" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="108" y="780" width="330" height="55" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="273.0" y="814.43" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#17283D" text-anchor="middle">Local filesystem</text>
+<rect x="1162" y="780" width="330" height="55" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="1327.0" y="814.43" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#17283D" text-anchor="middle">S3-compatible storage</text>
+<polyline points="530,757 465,757 465,808 438,808" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="450.42,801.54 438.00,808.00 450.42,814.46" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="1070,756 1135,756 1135,808 1162,808" fill="none" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1149.58,814.46 1162.00,808.00 1149.58,801.54" stroke="#205EAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Tessera preserves the EMF programming model; it manages resource placement and lifecycle.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Plain EMF access by default; EMF Transaction strategy and eviction can be configured. Components are conceptual, not service boundaries.</text></svg>

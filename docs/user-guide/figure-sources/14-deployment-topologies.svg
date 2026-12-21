@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Deployment topologies</title><desc>Desktop and server applications embed their own managers; independent sessions may share a compatible store subject to coordination and conditional write guarantees.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 14</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Deployment topologies</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">Tessera runs inside the application process; storage can be local or shared.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="210" width="480" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Desktop</text>
+<text x="80" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Single workstation</text>
+<rect x="88" y="325" width="424" height="316" rx="13" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2"/>
+<text x="105" y="359.67" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#53677C" text-anchor="start">APPLICATION PROCESS</text>
+<rect x="110" y="397" width="380" height="76" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="300.0" y="442.88" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">Eclipse RCP</text>
+<rect x="110" y="520" width="380" height="76" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="300.0" y="553.87" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#205EAA" text-anchor="middle">Tessera manager</text>
+<text x="300.0" y="577.95" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Own ResourceSet</text>
+<polyline points="300,473 300,520" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="293.07,506.70 300.00,520.00 306.93,506.70" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="110" y="719" width="380" height="80" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="300.0" y="753.85" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">Local filesystem</text>
+<text x="300.0" y="779.79" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">XMI + sidecars</text>
+<polyline points="300,596 300,719" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="293.07,705.70 300.00,719.00 306.93,705.70" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="560" y="210" width="480" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="580" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Server</text>
+<text x="580" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Java service process</text>
+<rect x="588" y="325" width="424" height="316" rx="13" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2"/>
+<text x="605" y="359.67" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#53677C" text-anchor="start">APPLICATION PROCESS</text>
+<rect x="610" y="397" width="380" height="76" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="800.0" y="442.88" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">Java service</text>
+<rect x="610" y="520" width="380" height="76" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="800.0" y="553.87" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#205EAA" text-anchor="middle">Tessera manager</text>
+<text x="800.0" y="577.95" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Own ResourceSet</text>
+<polyline points="800,473 800,520" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="793.07,506.70 800.00,520.00 806.93,506.70" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="610" y="719" width="380" height="80" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="800.0" y="753.85" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">Partition store</text>
+<text x="800.0" y="779.79" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">XMI + sidecars</text>
+<polyline points="800,596 800,719" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="793.07,705.70 800.00,719.00 806.93,705.70" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1060" y="210" width="480" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="1080" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Shared storage</text>
+<text x="1080" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Independent application sessions</text>
+<rect x="1088" y="325" width="424" height="125" rx="12" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2"/>
+<text x="1104" y="347.17" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#53677C" text-anchor="start">Session A</text>
+<rect x="1108" y="364" width="384" height="68" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1300.0" y="395.59" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#205EAA" text-anchor="middle">Tessera manager</text>
+<text x="1300.0" y="416.26" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Own ResourceSet</text>
+<rect x="1088" y="467" width="424" height="125" rx="12" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2"/>
+<text x="1104" y="489.17" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#53677C" text-anchor="start">Session B</text>
+<rect x="1108" y="506" width="384" height="68" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1300.0" y="537.59" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#205EAA" text-anchor="middle">Tessera manager</text>
+<text x="1300.0" y="558.27" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Own ResourceSet</text>
+<rect x="1110" y="719" width="380" height="80" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="1300.0" y="753.85" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#17283D" text-anchor="middle">S3-compatible store</text>
+<text x="1300.0" y="779.79" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">XMI + sidecars</text>
+<polyline points="1492,398 1526,398 1526,693 1410,693 1410,719" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1403.07,705.70 1410.00,719.00 1416.93,705.70" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="1153,574 1153,598 1102,598 1102,691 1195,691 1195,719" fill="none" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1188.07,705.70 1195.00,719.00 1201.93,705.70" stroke="#205EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1300.0" y="644.11" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="middle">Version checks +</text>
+<text x="1300.0" y="667.86" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="middle">application coordination</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">ResourceSet ownership stays within each application or independent session.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Topologies are deployment patterns, not a built-in server or multi-user synchronization service.</text></svg>
