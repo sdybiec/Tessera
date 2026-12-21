@@ -32,6 +32,10 @@ The pinned version moves with every release bump, so between the bump and the re
 does not have yet. To build against the framework in this checkout, as CI does, install it into your local
 repository first: `(cd ../.. && mvn -B install -DskipTests)`.
 
+In Eclipse, import the plug-ins with m2e and set [`tracker-editor.target`](tracker-editor.target) as the active
+target platform: it holds the same Eclipse release and Tessera version as `pom.xml`, so keep the two in step.
+CONTRIBUTING's [Working in Eclipse](../../CONTRIBUTING.md#working-in-eclipse) has the steps.
+
 ## What it found
 
 Under an eviction budget smaller than the number of projects the tree shows, the first editor livelocked: each
