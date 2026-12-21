@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Published performance comparison</title><desc>Reported retained heap, cold-open latency and one-object edit/save latency compare monolithic EMF, manually partitioned EMF and Tessera.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 06</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Published performance comparison</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">Repository benchmark: 1,000,051 objects; focused access and edit workload.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="210" width="480" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Retained heap</text>
+<text x="80" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">MiB · linear scale</text>
+<text x="82" y="362.62" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Monolithic EMF</text>
+<text x="515" y="362.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">320.05</text>
+<rect x="82" y="385" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="82" y="385" width="436.00000000000006" height="22" rx="5" fill="#60778B" stroke="none" stroke-width="2"/>
+<text x="82" y="471.62" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Hand-split EMF</text>
+<text x="515" y="471.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">8.53</text>
+<rect x="82" y="494" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="82" y="494" width="11.620309326667707" height="22" rx="5" fill="#A6B7C7" stroke="none" stroke-width="2"/>
+<text x="82" y="580.62" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#17283D" text-anchor="start">Tessera</text>
+<text x="515" y="580.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">11.12</text>
+<rect x="82" y="603" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="82" y="603" width="15.148633026089673" height="22" rx="5" fill="#205EAA" stroke="none" stroke-width="2"/>
+<rect x="80" y="679" width="440" height="132" rx="12" fill="#E7F0FA" stroke="#205EAA" stroke-width="1.5"/>
+<text x="300.0" y="723.34" font-family="Inter, sans-serif" font-size="36" font-weight="600" fill="#205EAA" text-anchor="middle">96.5% less heap</text>
+<text x="300.0" y="772.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="middle">320.05 → 11.12 MiB</text>
+<rect x="560" y="210" width="480" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="580" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Cold open to first access</text>
+<text x="580" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">ms · linear scale</text>
+<text x="582" y="362.62" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Monolithic EMF</text>
+<text x="1015" y="362.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">3,711</text>
+<rect x="582" y="385" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="582" y="385" width="436.0" height="22" rx="5" fill="#60778B" stroke="none" stroke-width="2"/>
+<text x="582" y="471.62" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Hand-split EMF</text>
+<text x="1015" y="471.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">293</text>
+<rect x="582" y="494" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="582" y="494" width="34.42414443546214" height="22" rx="5" fill="#A6B7C7" stroke="none" stroke-width="2"/>
+<text x="582" y="580.62" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#17283D" text-anchor="start">Tessera</text>
+<text x="1015" y="580.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">374</text>
+<rect x="582" y="603" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="582" y="603" width="43.940716787927784" height="22" rx="5" fill="#205EAA" stroke="none" stroke-width="2"/>
+<rect x="580" y="679" width="440" height="132" rx="12" fill="#E7F0FA" stroke="#205EAA" stroke-width="1.5"/>
+<text x="800.0" y="723.34" font-family="Inter, sans-serif" font-size="36" font-weight="600" fill="#205EAA" text-anchor="middle">9.9× faster</text>
+<text x="800.0" y="772.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="middle">3,711 → 374 ms</text>
+<rect x="1060" y="210" width="480" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="1080" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">One-object edit and save</text>
+<text x="1080" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">ms · linear scale</text>
+<text x="1082" y="362.62" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Monolithic EMF</text>
+<text x="1515" y="362.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">1,605.28</text>
+<rect x="1082" y="385" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="1082" y="385" width="436.0" height="22" rx="5" fill="#60778B" stroke="none" stroke-width="2"/>
+<text x="1082" y="471.62" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#17283D" text-anchor="start">Hand-split EMF</text>
+<text x="1515" y="471.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">1.30</text>
+<rect x="1082" y="494" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="1082" y="494" width="0.35308482009369085" height="22" rx="0.17654241004684543" fill="#A6B7C7" stroke="none" stroke-width="2"/>
+<text x="1082" y="580.62" font-family="Inter, sans-serif" font-size="21" font-weight="600" fill="#17283D" text-anchor="start">Tessera</text>
+<text x="1515" y="580.62" font-family="Cascadia Mono, monospace" font-size="21" font-weight="600" fill="#17283D" text-anchor="end">9.17</text>
+<rect x="1082" y="603" width="436" height="22" rx="5" fill="#EAF0F4" stroke="none" stroke-width="2"/>
+<rect x="1082" y="603" width="2.490606000199342" height="22" rx="1.245303000099671" fill="#205EAA" stroke="none" stroke-width="2"/>
+<rect x="1080" y="679" width="440" height="132" rx="12" fill="#E7F0FA" stroke="#205EAA" stroke-width="1.5"/>
+<text x="1300.0" y="723.34" font-family="Inter, sans-serif" font-size="36" font-weight="600" fill="#205EAA" text-anchor="middle">175× faster</text>
+<text x="1300.0" y="772.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="middle">1,605.28 → 9.17 ms</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Compared with monolithic EMF, Tessera substantially reduces cost in this specific workload.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Repository-reported benchmark values in the guide; benchmark runs were not independently repeated. Comparisons use reported values.</text></svg>

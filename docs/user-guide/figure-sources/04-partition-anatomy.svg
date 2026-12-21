@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Anatomy of a partition</title><desc>Containment stays within each partition except at fragmenting boundaries. A non-containment dependency crosses from Task B1 to Task A1.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 04</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Anatomy of a partition</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">A fragment-rooted subtree becomes one independently loadable XMI resource.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="210" width="950" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">P-B  /  Project B</text>
+<text x="80" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">One physical XMI resource</text>
+<rect x="1050" y="210" width="490" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="1070" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">P-A  /  Project A</text>
+<text x="1070" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Separate XMI resource</text>
+<rect x="335" y="330" width="400" height="104" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="535.0" y="371.67" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#205EAA" text-anchor="middle">Project B</text>
+<text x="535.0" y="407.82" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Fragment root · stable ID P-B</text>
+<polyline points="535,434 535,482 293,482 293,520" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="535,482 777,482 777,520" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="115" y="520" width="356" height="111" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="293.0" y="563.07" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">Task B2</text>
+<text x="293.0" y="602.79" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Stable object ID B2</text>
+<rect x="599" y="520" width="356" height="111" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="777.0" y="563.07" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">Task B1</text>
+<text x="777.0" y="602.79" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Stable object ID B1</text>
+<rect x="1090" y="330" width="410" height="104" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="1295.0" y="371.67" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#205EAA" text-anchor="middle">Project A</text>
+<text x="1295.0" y="407.82" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Fragment root · stable ID P-A</text>
+<polyline points="1295,434 1295,520" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1288.07,506.70 1295.00,520.00 1301.93,506.70" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1090" y="520" width="410" height="111" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="1295.0" y="563.07" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">Task A1</text>
+<text x="1295.0" y="602.79" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Stable object ID A1</text>
+<polyline points="955,575 1090,575" fill="none" stroke="#AC791C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="1075.81,582.39 1090.00,575.00 1075.81,567.61" stroke="#AC791C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1023.0" y="550.99" font-family="Cascadia Mono, monospace" font-size="19" font-weight="600" fill="#AC791C" text-anchor="middle">href</text>
+<rect x="110" y="691" width="850" height="109" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="127" y="724.25" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#205EAA" text-anchor="start">Stable identity</text>
+<text x="127" y="770.80" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Resource placement may change without changing a retained stable object ID.</text>
+<text x="1295.0" y="724.18" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#AC791C" text-anchor="middle">Non-containment dependency</text>
+<text x="1295.0" y="751.68" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#AC791C" text-anchor="middle">B1 → A1 crosses the cut.</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Containment determines the cut; other cross-references are resolved through EMF proxies.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Logical IDs shown are illustrative. A chosen fragmenting containment also uses cross-document containment proxies.</text></svg>

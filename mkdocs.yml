@@ -69,6 +69,7 @@ nav:
   - Home: index.md
   - Get started:
       - Overview: overview.md
+      - User guide: user-guide.md
       - Tutorial: tutorial.md
   - Guides:
       - Configuration & operations: configuration-guide.md
@@ -114,6 +115,7 @@ nav:
 
 not_in_nav: |
   diagrams/README.md
+  user-guide/README.md
   research/README.md
   research/deviations.md
   research/compatibility-matrix.md

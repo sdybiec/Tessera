@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Save journal lifecycle</title><desc>A save of Task B1 in P-B stages changed resources and sidecars, commits with a complete journal, applies entries in place, and cleans up. An interrupted save is discarded before commit or replayed after commit on the next attach or save, subject to the recovery limitations described in §11.</desc>
+<rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 16</text>
+<text x="79" y="113.1" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Save journal lifecycle</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">Tessera 2.5.0 · ADR 0018 — a save after changing Task B1 in P-B.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="212" width="1480" height="370" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="252" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#17283D" text-anchor="start">Normal save path</text>
+<text x="80" y="288" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#53677C" text-anchor="start">manager.save() records only the affected resources and deletes.</text>
+<rect x="85" y="315" width="305" height="234" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="105" y="352" font-family="Inter, sans-serif" font-size="27" font-weight="600" fill="#B95C14" text-anchor="start">1. Record</text>
+<text x="105" y="395" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Stage P-B and changed</text>
+<text x="105" y="425" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">sidecars under journal/</text>
+<text x="105" y="455" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Note deletes; check tokens</text>
+<polyline points="105,494 370,494" fill="none" stroke="#B95C14" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="105" y="526" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#B95C14" text-anchor="start">Final files unchanged</text>
+<rect x="460" y="315" width="305" height="234" rx="14" fill="#E1F3EC" stroke="#087E5B" stroke-width="2"/>
+<text x="480" y="352" font-family="Inter, sans-serif" font-size="27" font-weight="600" fill="#087E5B" text-anchor="start">2. Commit</text>
+<text x="480" y="395" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Write the .journal file</text>
+<text x="480" y="425" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">with all ordered entries</text>
+<text x="480" y="455" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">and a complete END record</text>
+<polyline points="480,494 745,494" fill="none" stroke="#087E5B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="480" y="526" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#087E5B" text-anchor="start">Single commit point</text>
+<rect x="835" y="315" width="305" height="234" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="855" y="352" font-family="Inter, sans-serif" font-size="27" font-weight="600" fill="#205EAA" text-anchor="start">3. Apply</text>
+<text x="855" y="395" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Apply writes and deletes</text>
+<text x="855" y="425" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">to their target URIs</text>
+<text x="855" y="455" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Skip identical writes</text>
+<polyline points="855,494 1120,494" fill="none" stroke="#205EAA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="855" y="526" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#205EAA" text-anchor="start">Idempotent replay</text>
+<rect x="1210" y="315" width="305" height="234" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="1230" y="352" font-family="Inter, sans-serif" font-size="27" font-weight="600" fill="#60778B" text-anchor="start">4. Clean up</text>
+<text x="1230" y="395" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">Delete the journal first</text>
+<text x="1230" y="425" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">then the staged files</text>
+<text x="1230" y="455" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#17283D" text-anchor="start">after apply completes</text>
+<polyline points="1230,494 1495,494" fill="none" stroke="#60778B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1230" y="526" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#60778B" text-anchor="start">No pending journal</text>
+<polyline points="396,433 453,433" fill="none" stroke="#205EAA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="440.45526503464265,426.7847265024827 453,433 440.45526503464265,439.2152734975173" fill="none" stroke="#205EAA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="771,433 828,433" fill="none" stroke="#205EAA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="815.4552650346426,426.7847265024827 828,433 815.4552650346426,439.2152734975173" fill="none" stroke="#205EAA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1146,433 1203,433" fill="none" stroke="#205EAA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1190.4552650346427,426.7847265024827 1203,433 1190.4552650346427,439.2152734975173" fill="none" stroke="#205EAA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="237,550 237,615 416,615 416,650" fill="none" stroke="#B95C14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<polyline points="422.2152734975173,637.4552650346426 416,650 409.7847265024827,637.4552650346426" fill="none" stroke="#B95C14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="612,550 612,610 1180,610 1180,650" fill="none" stroke="#087E5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<polyline points="1186.2152734975173,637.4552650346426 1180,650 1173.7847265024827,637.4552650346426" fill="none" stroke="#087E5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="987,550 987,610" fill="none" stroke="#087E5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<rect x="60" y="660" width="720" height="190" rx="16" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="86" y="701" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#B95C14" text-anchor="start">Interrupted before commit</text>
+<text x="86" y="743" font-family="Inter, sans-serif" font-size="23" font-weight="400" fill="#17283D" text-anchor="start">Discard uncommitted staging on recovery.</text>
+<text x="86" y="777" font-family="Inter, sans-serif" font-size="23" font-weight="400" fill="#17283D" text-anchor="start">The original persisted model is unchanged.</text>
+<text x="86" y="819" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">A reported pre-commit failure leaves edits dirty.</text>
+<rect x="820" y="660" width="720" height="190" rx="16" fill="#E1F3EC" stroke="#087E5B" stroke-width="2"/>
+<text x="846" y="701" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#087E5B" text-anchor="start">Interrupted after commit</text>
+<text x="846" y="743" font-family="Inter, sans-serif" font-size="23" font-weight="400" fill="#17283D" text-anchor="start">Next attach or save replays pending entries.</text>
+<text x="846" y="777" font-family="Inter, sans-serif" font-size="23" font-weight="400" fill="#17283D" text-anchor="start">Finish apply, then remove the journal and staging.</text>
+<text x="846" y="819" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Recovery is repeatable; see §11 for conflict handling.</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Crash consistency after recovery, not reader isolation or power-loss durability.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">The journal does not prevent late conditional-write conflicts; unreadable recovery files fail the open or save.</text>
+</svg>

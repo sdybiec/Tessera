@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>The working set changes with navigation</title><desc>Attaching the model and navigating B → A → C changes which partitions are resident; an eligible least-recently used partition can be evicted.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 10</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">The working set changes with navigation</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">An illustrative three-partition resident budget, including the protected root R.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="213" width="1480" height="143" rx="12" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="1.5"/>
+<text x="82" y="253.50" font-family="Cascadia Mono, monospace" font-size="27" font-weight="600" fill="#205EAA" text-anchor="start">01</text>
+<text x="150" y="255.88" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="start">Attach Portfolio</text>
+<text x="150" y="305.80" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#53677C" text-anchor="start">R only</text>
+<rect x="640" y="234" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="740.0" y="274.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">R</text>
+<text x="740.0" y="309.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="859" y="234" width="200" height="101" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="959.0" y="274.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#53677C" text-anchor="middle">P-A</text>
+<text x="959.0" y="309.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<rect x="1078" y="234" width="200" height="101" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1178.0" y="274.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#53677C" text-anchor="middle">P-B</text>
+<text x="1178.0" y="309.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<rect x="1297" y="234" width="200" height="101" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1397.0" y="274.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#53677C" text-anchor="middle">P-C</text>
+<text x="1397.0" y="309.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<rect x="60" y="370" width="1480" height="143" rx="12" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="1.5"/>
+<text x="82" y="410.50" font-family="Cascadia Mono, monospace" font-size="27" font-weight="600" fill="#205EAA" text-anchor="start">02</text>
+<text x="150" y="412.88" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="start">Open Project B</text>
+<text x="150" y="462.80" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#53677C" text-anchor="start">Load P-B</text>
+<rect x="640" y="391" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="740.0" y="431.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">R</text>
+<text x="740.0" y="466.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="859" y="391" width="200" height="101" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="959.0" y="431.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#53677C" text-anchor="middle">P-A</text>
+<text x="959.0" y="466.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<rect x="1078" y="391" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="1178.0" y="431.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">P-B</text>
+<text x="1178.0" y="466.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="1297" y="391" width="200" height="101" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1397.0" y="431.31" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#53677C" text-anchor="middle">P-C</text>
+<text x="1397.0" y="466.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<rect x="60" y="527" width="1480" height="143" rx="12" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="1.5"/>
+<text x="82" y="567.50" font-family="Cascadia Mono, monospace" font-size="27" font-weight="600" fill="#205EAA" text-anchor="start">03</text>
+<text x="150" y="569.88" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="start">Follow B1 → A1</text>
+<text x="150" y="619.80" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#53677C" text-anchor="start">Load P-A</text>
+<rect x="640" y="548" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="740.0" y="588.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">R</text>
+<text x="740.0" y="623.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="859" y="548" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="959.0" y="588.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">P-A</text>
+<text x="959.0" y="623.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="1078" y="548" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="1178.0" y="588.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">P-B</text>
+<text x="1178.0" y="623.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="1297" y="548" width="200" height="101" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1397.0" y="588.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#53677C" text-anchor="middle">P-C</text>
+<text x="1397.0" y="623.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Unloaded</text>
+<rect x="60" y="684" width="1480" height="143" rx="12" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="1.5"/>
+<text x="82" y="724.50" font-family="Cascadia Mono, monospace" font-size="27" font-weight="600" fill="#205EAA" text-anchor="start">04</text>
+<text x="150" y="726.88" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="start">Navigate to Project C</text>
+<text x="150" y="776.80" font-family="Inter, sans-serif" font-size="20" font-weight="400" fill="#53677C" text-anchor="start">Load P-C; evict P-B</text>
+<rect x="640" y="705" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="740.0" y="745.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">R</text>
+<text x="740.0" y="780.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="859" y="705" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="959.0" y="745.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">P-A</text>
+<text x="959.0" y="780.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<rect x="1078" y="705" width="200" height="101" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1178.0" y="745.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#53677C" text-anchor="middle">P-B</text>
+<text x="1178.0" y="780.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Evicted</text>
+<rect x="1297" y="705" width="200" height="101" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="1397.0" y="745.30" font-family="Cascadia Mono, monospace" font-size="24" font-weight="600" fill="#157B57" text-anchor="middle">P-C</text>
+<text x="1397.0" y="780.70" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Resident</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Only the current working set needs to be in memory.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Illustrative LRU-style policy; eviction enabled, R protected, all other partitions eligible, no dirty edits or holds.</text></svg>

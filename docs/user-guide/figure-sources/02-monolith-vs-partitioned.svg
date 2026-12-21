@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Traditional EMF versus Tessera</title><desc>A focused task loads and modifies a subset of the partitioned model; dirty partitions and affected metadata are written.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 02</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Traditional EMF versus Tessera</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">The relevant unit of loading and saving changes from a monolithic resource to a partition.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="210" width="725" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">One XMI resource</text>
+<text x="80" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Traditional monolithic EMF</text>
+<rect x="815" y="210" width="725" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="835" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Multiple XMI resources</text>
+<text x="835" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Tessera with lazy attachment</text>
+<text x="86" y="342.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="start">OPEN</text>
+<text x="86" y="510.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="start">EDIT</text>
+<text x="86" y="678.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="start">SAVE</text>
+<polyline points="80,469 765,469" fill="none" stroke="#A6B7C7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80,637 765,637" fill="none" stroke="#A6B7C7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="841" y="342.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="start">OPEN</text>
+<text x="841" y="510.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="start">EDIT</text>
+<text x="841" y="678.99" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#53677C" text-anchor="start">SAVE</text>
+<polyline points="835,469 1520,469" fill="none" stroke="#A6B7C7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="835,637 1520,637" fill="none" stroke="#A6B7C7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="204" y="320" width="542" height="104" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="475.0" y="361.04" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="middle">Portfolio + all projects</text>
+<text x="475.0" y="397.82" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Materialize resource</text>
+<rect x="960" y="320" width="122" height="104" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="1021.0" y="359.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#157B57" text-anchor="middle">R</text>
+<text x="1021.0" y="397.82" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Loaded</text>
+<rect x="1092" y="320" width="122" height="104" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1153.0" y="359.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#53677C" text-anchor="middle">P-A</text>
+<text x="1153.0" y="397.82" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Cold</text>
+<rect x="1224" y="320" width="122" height="104" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="1285.0" y="359.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#157B57" text-anchor="middle">P-B</text>
+<text x="1285.0" y="397.82" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Loaded</text>
+<rect x="1356" y="320" width="122" height="104" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1417.0" y="359.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#53677C" text-anchor="middle">P-C</text>
+<text x="1417.0" y="397.82" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Cold</text>
+<rect x="204" y="488" width="542" height="104" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="475.0" y="529.04" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#B95C14" text-anchor="middle">Portfolio + all projects</text>
+<text x="475.0" y="565.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Task B1 modified</text>
+<rect x="960" y="488" width="122" height="104" rx="14" fill="#E3F3EB" stroke="#157B57" stroke-width="2"/>
+<text x="1021.0" y="527.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#157B57" text-anchor="middle">R</text>
+<text x="1021.0" y="565.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Loaded</text>
+<rect x="1092" y="488" width="122" height="104" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1153.0" y="527.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#53677C" text-anchor="middle">P-A</text>
+<text x="1153.0" y="565.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Cold</text>
+<rect x="1224" y="488" width="122" height="104" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="1285.0" y="527.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#B95C14" text-anchor="middle">P-B</text>
+<text x="1285.0" y="565.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Modified</text>
+<rect x="1356" y="488" width="122" height="104" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1417.0" y="527.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#53677C" text-anchor="middle">P-C</text>
+<text x="1417.0" y="565.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Cold</text>
+<rect x="204" y="656" width="542" height="104" rx="14" fill="#EAF0F4" stroke="#60778B" stroke-width="2"/>
+<text x="475.0" y="697.04" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="middle">Serialize entire resource</text>
+<text x="475.0" y="733.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">All objects in the resource</text>
+<rect x="960" y="656" width="122" height="104" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1021.0" y="695.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#53677C" text-anchor="middle">R</text>
+<text x="1021.0" y="733.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">No write</text>
+<rect x="1092" y="656" width="122" height="104" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1153.0" y="695.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#53677C" text-anchor="middle">P-A</text>
+<text x="1153.0" y="733.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">No write</text>
+<rect x="1224" y="656" width="122" height="104" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="1285.0" y="695.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#B95C14" text-anchor="middle">P-B</text>
+<text x="1285.0" y="733.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Write</text>
+<rect x="1356" y="656" width="122" height="104" rx="14" fill="#FFFFFF" stroke="#A6B7C7" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1417.0" y="695.78" font-family="Cascadia Mono, monospace" font-size="20" font-weight="600" fill="#53677C" text-anchor="middle">P-C</text>
+<text x="1417.0" y="733.83" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">No write</text>
+<text x="1234.0" y="797.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Save affected sidecar metadata as needed.</text>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Tessera aligns persistence work with the scope of an application task.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Example: open Project B, change Task B1, save. Unrelated partitions are not necessarily loaded or rewritten.</text></svg>

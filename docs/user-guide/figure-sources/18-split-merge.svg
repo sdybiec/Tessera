@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Dynamic partition split and merge</title><desc>Task B1 is promoted from P-B to a partition rooted at its stable ID B1; logical containment is preserved through a proxy. Inline reverses the layout change.</desc><rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="52" y="40" width="7" height="86" rx="3" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="79" y="55.35" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#53677C" text-anchor="start">TESSERA  /  FIGURE 18</text>
+<text x="79" y="113.10" font-family="Inter, sans-serif" font-size="40" font-weight="600" fill="#17283D" text-anchor="start">Dynamic partition split and merge</text>
+<text x="79" y="155.93" font-family="Inter, sans-serif" font-size="22" font-weight="400" fill="#53677C" text-anchor="start">Promote a subtree into its own resource or inline it back into its parent partition.</text>
+<polyline points="58,181 1542,181" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="210" width="708" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="80" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Before promotion</text>
+<text x="80" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Task B1 is contained in P-B</text>
+<rect x="832" y="210" width="708" height="625" rx="16" fill="#F4F7FA" stroke="#A6B7C7" stroke-width="2"/>
+<text x="852" y="249.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">After promotion</text>
+<text x="852" y="286.99" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="start">Task B1 has its own physical resource</text>
+<rect x="90" y="328" width="648" height="453" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="107" y="362.25" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#205EAA" text-anchor="start">P-B · Project B</text>
+<rect x="285" y="407" width="258" height="66" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="414.0" y="447.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="middle">Project B</text>
+<polyline points="414,473 414,516 235,516 235,560" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="414,516 600,516 600,560" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="117" y="560" width="235" height="95" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="234.5" y="615.38" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#17283D" text-anchor="middle">Task B2</text>
+<rect x="483" y="560" width="235" height="95" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="600.5" y="599.15" font-family="Inter, sans-serif" font-size="25" font-weight="600" fill="#B95C14" text-anchor="middle">Task B1</text>
+<text x="600.5" y="631.43" font-family="Inter, sans-serif" font-size="19" font-weight="400" fill="#53677C" text-anchor="middle">Stable ID B1</text>
+<rect x="862" y="328" width="648" height="257" rx="14" fill="#E7F0FA" stroke="#205EAA" stroke-width="2"/>
+<text x="879" y="362.25" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#205EAA" text-anchor="start">P-B · Project B</text>
+<rect x="1058" y="387" width="258" height="66" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="1187.0" y="427.56" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="middle">Project B</text>
+<polyline points="1187,453 1187,468 1003,468 1003,487" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1187,468 1365,468 1365,487" fill="none" stroke="#60778B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="882" y="487" width="241" height="73" rx="14" fill="#FFFFFF" stroke="#60778B" stroke-width="2"/>
+<text x="1002.5" y="531.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="middle">Task B2</text>
+<rect x="1245" y="487" width="241" height="73" rx="14" fill="#FFFFFF" stroke="#AC791C" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="1365.5" y="530.43" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#AC791C" text-anchor="middle">Proxy to B1</text>
+<rect x="1058" y="657" width="448" height="124" rx="14" fill="#FFF0DF" stroke="#B95C14" stroke-width="2"/>
+<text x="1074" y="693.43" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#B95C14" text-anchor="start">B1 · New partition</text>
+<rect x="1156" y="714" width="266" height="52" rx="14" fill="#FFFFFF" stroke="#B95C14" stroke-width="2"/>
+<text x="1289.0" y="746.93" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#B95C14" text-anchor="middle">Task B1</text>
+<polyline points="1365,560 1365,657" fill="none" stroke="#AC791C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="1358.07,643.70 1365.00,657.00 1371.93,643.70" stroke="#AC791C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="768,479 832,479" fill="none" stroke="#205EAA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="817.81,486.39 832.00,479.00 817.81,471.61" stroke="#205EAA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="832,719 768,719" fill="none" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="781.30,712.07 768.00,719.00 781.30,725.93" stroke="#60778B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polyline points="58,883 1542,883" fill="none" stroke="#A6B7C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="58" y="906" width="7" height="63" rx="2" fill="#205EAA" stroke="none" stroke-width="2"/>
+<text x="82" y="924.06" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#17283D" text-anchor="start">Layout can evolve while the model retains the same logical containment hierarchy.</text>
+<text x="82" y="960.67" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#53677C" text-anchor="start">Promote and inline change stored resources and affected indexes; perform them under coordinated access.</text></svg>
