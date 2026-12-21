@@ -15,7 +15,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- The repository root, mapped to platform:/resource/tessera/ so the genmodel's templateDirectory resolves. -->
+    <!-- The repository root, mapped to platform:/resource/partitioning/ so the genmodel's templateDirectory resolves. -->
     <tessera.root>${project.basedir}/../../..</tessera.root>
   </properties>
 
@@ -44,7 +44,7 @@
               <editorOutputDirectory>${project.build.directory}/tracker.editor</editorOutputDirectory>
               <uriMappings>
                 <property>
-                  <name>platform:/resource/tessera/</name>
+                  <name>platform:/resource/partitioning/</name>
                   <value>file:${tessera.root}/</value>
                 </property>
               </uriMappings>

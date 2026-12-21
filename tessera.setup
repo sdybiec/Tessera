@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: EPL-2.0 -->
+<!--
+  Eclipse Installer (Oomph) setup for Tessera: clones the repository, imports the library, the samples and the
+  generated editor's plug-ins with m2e, and activates the editor's target platform. CONTRIBUTING.md, "Working in
+  Eclipse", says how to use it and what it does by hand.
+-->
+<setup:Project
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:git="http://www.eclipse.org/oomph/setup/git/1.0"
+    xmlns:jdt="http://www.eclipse.org/oomph/setup/jdt/1.0"
+    xmlns:maven="http://www.eclipse.org/oomph/setup/maven/1.0"
+    xmlns:pde="http://www.eclipse.org/oomph/setup/pde/1.0"
+    xmlns:setup="http://www.eclipse.org/oomph/setup/1.0"
+    xmlns:setup.p2="http://www.eclipse.org/oomph/setup/p2/1.0"
+    name="tessera"
+    label="Tessera">
+  <setupTask
+      xsi:type="jdt:JRETask"
+      version="JavaSE-17"
+      location="${jre.location-17}">
+    <description>JDK 17, which the library compiles for</description>
+  </setupTask>
+  <setupTask
+      xsi:type="jdt:JRETask"
+      version="JavaSE-21"
+      location="${jre.location-21}">
+    <description>JDK 21, which the editor's Eclipse release needs</description>
+  </setupTask>
+  <setupTask
+      xsi:type="setup.p2:P2Task"
+      label="m2e and PDE">
+    <requirement
+        name="org.eclipse.m2e.feature.feature.group"/>
+    <requirement
+        name="org.eclipse.m2e.pde.feature.feature.group"/>
+    <requirement
+        name="org.eclipse.pde.feature.group"/>
+    <requirement
+        name="org.eclipse.emf.sdk.feature.group"/>
+    <repository
+        url="https://download.eclipse.org/releases/2026-09/"/>
+    <description>Maven integration with its Tycho and target-platform support, PDE, and the EMF SDK</description>
+  </setupTask>
+  <setupTask
+      xsi:type="git:GitCloneTask"
+      id="git.clone.tessera"
+      remoteURI="https://github.com/sdybiec/Tessera.git"
+      checkoutBranch="${scope.project.stream.name}">
+    <description>Tessera's repository</description>
+  </setupTask>
+  <setupTask
+      xsi:type="maven:MavenImportTask"
+      projectNameTemplate="[artifactId]">
+    <sourceLocator
+        rootFolder="${git.clone.tessera.location}"
+        locateNestedProjects="true">
+      <excludedPath>samples/project-tracker-editor/generator</excludedPath>
+    </sourceLocator>
+    <description>The library (project partitioning), the samples and the editor's plug-ins</description>
+  </setupTask>
+  <setupTask
+      xsi:type="pde:TargetPlatformTask"
+      name="Tracker editor (Eclipse 2026-09, Tessera 2.6.0)">
+    <description>The editor's target platform, samples/project-tracker-editor/tracker-editor.target</description>
+  </setupTask>
+  <stream
+      name="main"
+      label="main"/>
+  <description>Tessera: scalable EMF model partitioning</description>
+</setup:Project>

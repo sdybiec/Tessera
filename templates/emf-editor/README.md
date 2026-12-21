@@ -20,10 +20,10 @@ into a project of the workspace and name that path. With ModelForge, which compi
 itself, map a `platform:/resource/...` URI onto it:
 
 ```xml
-<genmodel>${project.basedir}/model/tracker.genmodel</genmodel>  <!-- templateDirectory="platform:/resource/tessera/templates/emf-editor" -->
+<genmodel>${project.basedir}/model/tracker.genmodel</genmodel>  <!-- templateDirectory="platform:/resource/partitioning/templates/emf-editor" -->
 <uriMappings>
   <property>
-    <name>platform:/resource/tessera/</name>
+    <name>platform:/resource/partitioning/</name>
     <value>file:/path/to/Tessera/</value>
   </property>
 </uriMappings>
