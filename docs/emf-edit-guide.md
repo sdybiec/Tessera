@@ -312,12 +312,12 @@ Tessera's repository has two of EMF's editor templates, changed to call `Tessera
 3. Regenerate the model, edit and editor code. The editor plug-in's manifest then requires
    `com.humanfactor.emf.partitioning`; the target platform needs Tessera's bundle beside EMF's.
 
-In the sample (`samples/project-tracker-editor`), with ModelForge mapping `platform:/resource/tessera/` onto the
+In the sample (`samples/project-tracker-editor`), with ModelForge mapping `platform:/resource/partitioning/` onto the
 repository:
 
 ```xml
 <genmodel:GenModel ... dynamicTemplates="true"
-    templateDirectory="platform:/resource/tessera/templates/emf-editor">
+    templateDirectory="platform:/resource/partitioning/templates/emf-editor">
   <genPackages prefix="Tracker" basePackage="com.example" fileExtensions="tracker,tessera">
 ```
 
