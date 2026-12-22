@@ -31,13 +31,22 @@ can gate a script.
 
 ## Profile a model before partitioning it
 
-`profile` loads a monolithic model and its metamodel, and reports how the model would split under each candidate
-set of fragmenting containment references. It doesn't partition anything.
+`profile` reads a model and its metamodel, and reports how the model would split under each candidate set of
+fragmenting containment references. It doesn't partition anything or change a store.
 
 ```text
-workbench profile <model.xmi> <metamodel.ecore> [--fragment Class.reference]...
+workbench profile <model.xmi | store-directory> <metamodel.ecore> [--fragment Class.reference]...
                   [--candidate name=Class.ref,Class.ref]... [--fine n] [--coarse n] [--html <file>]
+                  [--model id] [--budget n]
 ```
+
+From 2.7.0, `profile` also takes a store directory, to profile a model already partitioned, how it is stored or how
+another candidate would split it, without loading it whole. It walks the model twice with Tessera's evicting walk,
+keeping at most `--budget` partitions loaded (default 64): once to find which partition each candidate puts each
+object in, once to count the cross-references that cross them. It holds each object's ID and its partitions, not
+the objects: an estimated 150 bytes or so an object, more for long IDs, so it profiles models larger than the heap.
+`--model` chooses the model when the store holds several. On the same model it reports what profiling the file
+reports.
 
 - `--fragment` options together form one candidate, named `given`.
 - Each `--candidate` names another, so one run compares several.
@@ -196,6 +205,49 @@ Read the numbers with care:
   generated code within a few percent of them.
 - `update` changes the candidate's store; each repeat picks the same objects with new values.
 
+## Describe a workload as a mix
+
+Between the generic workloads and a recorded trace, `--mix` describes a workload by its parameters: a mix of
+operations, how skewed their choice of partition is, and how many run in each operation scope. From 2.7.0:
+
+```bash
+workbench bench model.xmi library.ecore --work /tmp/bench --mix read=60,follow=20,update=15,save=5 \
+    --zipf 1.0 --session 5 --operations 1000 --fragment Library.branches --budget 32
+```
+
+Each operation acts on an object the skew picks:
+
+| Operation | What it does |
+|---|---|
+| `read` | looks the object up, loading its partition if it is not loaded |
+| `follow` | as `read`, and resolves every cross-reference the object holds |
+| `update` | sets one of its string attributes to a new value |
+| `add` | creates an object in one of its containment lists: a new partition if the list fragments |
+| `delete` | removes an object an `add` of the same run created, so nothing else refers to it |
+| `save` | closes the scope, saves, and opens a new one |
+
+- `--zipf s` skews the choice of partition. At 0, the default, every partition is as likely. Above 0, the partitions
+  are ranked in an order drawn once from `--seed`, and the `r`-th is picked in proportion to `1 / r^s`, so a few
+  are hot. Within a partition, each object is as likely.
+- `--session n` (default 1) runs n operations in each operation scope, as an application groups the steps of one
+  user action. Eviction happens between scopes.
+- `--operations n` (default 500) is how many operations a run measures.
+
+Instead of weights, `--mix` takes a preset. Each is only a guess at a kind of application:
+
+| Preset | Mix |
+|---|---|
+| `browse` | `read=80,follow=20` |
+| `edit` | `read=50,follow=10,update=30,save=10` |
+| `build` | `read=20,add=60,update=10,save=10` |
+| `churn` | `read=30,add=25,delete=25,update=10,save=10` |
+
+With `--mix` and no `--workload`, the bench runs only `mix`. It reports, for each operation done, its p50 and p95
+time and its count, the whole run's time (`mix ms`), and the operations `skipped` because they could not apply to
+the object picked: an update of an object with no string attribute, an add to one with no containment list of a
+concrete class, a delete with nothing added. Like the other workloads, it also reports the run-time counters. A mix
+is a model of a workload, with guessed parameters: where you can, record your application and replay the trace.
+
 ## Record your application's workload and replay it
 
 From 2.7.0 the bench can replay what your application actually does, instead of its generic workloads. Record a
@@ -244,6 +296,55 @@ It also reports the run-time counters every other workload does: loads, objects 
 and sidecar shard reads. A replay goes as fast as it can, so it measures the cost of the lookups, not the
 application's own pacing.
 
+### Fit a mix to a trace
+
+A trace replays one session as it was. To run a workload like it for longer, or on a twin of another size, fit a
+mix to it. `fit` reads the trace and the store it was recorded on, and prints the mix. Its report looks like this
+(the numbers are illustrative):
+
+```text
+$ workbench fit orders.trace /path/to/store library.ecore
+Trace: 12,480 lookups, 96 saves
+Partitions: 4,210 in the store, 1,388 of them looked up
+Busiest tenth of partitions: 71.4% of lookups in the trace, 70.9% under the fitted skew
+Fitted mix: --mix read=992,save=8 --zipf 1.12 --session 1 --operations 12576
+```
+
+The fit takes what a trace shows: the share of lookups and saves, and how the lookups concentrate on partitions,
+as the Zipf skew that best matches the trace's share of lookups in its busiest 1, 2, 5, 10, 20 and 50% of
+partitions. It walks the stored model, under `--budget` partitions (default 64), to find each object's partition.
+What a trace cannot show stays out: lookups become reads, there are no updates, adds or deletes, and the session is
+1. Add them to the mix by hand if the application makes them, and compare the fitted mix's results with the trace's
+own replay before relying on it.
+
+## Sweep settings with the simulator
+
+The bench takes minutes a cell, so it suits comparing a few settings. From 2.7.0, `simulate` estimates in
+milliseconds what a mix would make Tessera load, for every candidate and budget you give it, so you can sweep many
+and then measure the best few on the bench:
+
+```bash
+workbench simulate model.xmi library.ecore --fragment Library.branches \
+    --candidate shelves=Library.branches,Branch.shelves --budget 16 --budget 64 --budget 256 \
+    --mix browse --zipf 1.0 --operations 10000 --calibration bench.csv
+```
+
+It replays the mix at the level of partitions, without EMF. Each operation that looks an object up picks a
+partition as the bench's `mix` does, and the simulator looks it up in a cache of the budget's size: the root's
+partition stays loaded and counts in the budget, and a load over the budget evicts the least recently used. For each
+candidate and budget it reports the loads, the share of lookups that found their partition loaded, and the objects
+a load brings in.
+
+With `--calibration`, a CSV from `bench --csv`, it also estimates the loads' time. It fits a load's time as a fixed
+cost plus a cost per object, from the bench's own `objects per load` and `load ms mean`. Run that bench on the
+machine and store you care about, with candidates of different sizes, so the line has a spread to fit.
+
+**How far to trust it.** On the library model, across 32 cells (two mixes, two skews, two session lengths, two
+candidates, two budgets), the simulator's loads were within 12% of the bench's, and ranked the cells the same way;
+a test keeps them within 20%. It leaves out what it cannot see without EMF: a `follow`'s lookups of cross-reference
+targets, the sidecars, saves and the time of anything but loads. Use it to narrow the candidates, not to predict a
+latency.
+
 ## In Eclipse
 
 The Workbench's Eclipse views are plug-ins in this repository's
@@ -271,6 +372,7 @@ recorder and its `Trace` reader are in `com.humanfactor.emf.partitioning.workben
 
 ## What's not here yet
 
-The bench runs on local stores only, not S3. Templates of the study's scenarios and a parametric operation mix, the
-rest of phase 2 of the [proposal](research/proposal-workbench.md), are not built yet; nor is fitting a mix to a
-recorded trace, which the proposal puts in phase 3.
+The bench runs on local stores only, not S3, and the mix's presets are guesses, not the study's own scenarios. The
+simulator models loads only; what else phase 3 of the [proposal](research/proposal-workbench.md) might add to it is
+open. The Eclipse views cover inspecting a store and profiling a model file; the bench and the simulator have no view
+yet.

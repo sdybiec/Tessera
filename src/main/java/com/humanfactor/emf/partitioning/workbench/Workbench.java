@@ -64,9 +64,9 @@ public final class Workbench {
 
     static final String USAGE = """
             usage: workbench inspect <store-directory> [--html <file>]
-                   workbench profile <model.xmi> <metamodel.ecore> [--fragment Class.reference]...
+                   workbench profile <model.xmi | store-directory> <metamodel.ecore> [--fragment Class.reference]...
                                      [--candidate name=Class.ref,Class.ref]... [--fine n] [--coarse n]
-                                     [--html <file>]
+                                     [--html <file>] [--model id] [--budget n]
                    workbench twin <model.xmi> <metamodel.ecore> --out <twin.xmi> [--scale x] [--seed n]
                                   [--fragment Class.reference]... [--candidate name=Class.ref,Class.ref]...
                    workbench bench <model.xmi> <metamodel.ecore> --work <dir> [--fragment Class.reference]...
@@ -74,7 +74,13 @@ public final class Workbench {
                                    [--workload name]... [--repeats n] [--reads n] [--warmup n] [--updates n]
                                    [--hot n] [--read-class Class]... [--read-by uri|navigation] [--heap size]
                                    [--seed n] [--csv file] [--trace file]
+                                   [--mix preset|op=weight,... [--zipf s] [--session n] [--operations n]]
                    workbench export <store-directory> <metamodel.ecore> --out <model.xmi> [--model id]
+                   workbench fit <trace> <store-directory> <metamodel.ecore> [--model id] [--budget n]
+                   workbench simulate <model.xmi> <metamodel.ecore> [--fragment Class.reference]...
+                                      [--candidate name=Class.ref,Class.ref]... --budget n [--budget n]...
+                                      --mix preset|op=weight,... [--zipf s] [--operations n] [--seed n]
+                                      [--calibration bench.csv]
             """;
 
     private Workbench() {
@@ -109,6 +115,8 @@ public final class Workbench {
                 case "twin" -> twin(rest(args), out);
                 case "bench" -> bench(rest(args), out);
                 case "export" -> export(rest(args), out);
+                case "fit" -> fit(rest(args), out);
+                case "simulate" -> simulate(rest(args), out);
                 default -> throw new UsageException("unknown command: " + args[0]);
             };
         } catch (UsageException e) {
@@ -158,9 +166,13 @@ public final class Workbench {
         Path html = null;
         int fine = StructureProfiler.DEFAULT_FINE;
         int coarse = StructureProfiler.DEFAULT_COARSE;
+        String modelId = null;
+        int budget = 64;
         for (int i = 0; i < args.size(); i++) {
             String arg = args.get(i);
             switch (arg) {
+                case "--model" -> modelId = value(args, ++i, arg);
+                case "--budget" -> budget = number(value(args, ++i, arg), arg);
                 case "--fragment" -> fragments.add(value(args, ++i, arg));
                 case "--candidate" -> candidate(value(args, ++i, arg), candidates);
                 case "--fine" -> fine = number(value(args, ++i, arg), arg);
@@ -181,18 +193,47 @@ public final class Workbench {
         if (candidates.isEmpty()) {
             throw new UsageException("profile needs --fragment or --candidate");
         }
-        ResourceSet resources = resourceSet();
-        List<EPackage> packages = registerMetamodel(resources, positional.get(1));
-        Resource model = resources.getResource(fileUri(positional.get(0)), true);
         StructureProfiler profiler = new StructureProfiler(fine, coarse);
         List<StructureProfiler.Profile> profiles = new ArrayList<>();
-        for (Map.Entry<String, List<String>> candidate : candidates.entrySet()) {
-            Set<EReference> references = new LinkedHashSet<>();
-            for (String label : candidate.getValue()) {
-                references.add(reference(packages, label.trim()));
+        Path input = Path.of(positional.get(0));
+        if (Files.isDirectory(input)) { // a store: walked, so the model need not fit in the heap
+            if (budget < 1) {
+                throw new UsageException("--budget must be at least 1");
             }
-            List<EObject> roots = List.copyOf(model.getContents());
-            profiles.add(profiler.profile(candidate.getKey(), roots, references));
+            Path store = input.toAbsolutePath();
+            String id = modelOf(store, modelId);
+            DefaultPartitionManager manager = new DefaultPartitionManager(URI.createFileURI(store.toString()));
+            manager.resourceSet().getResourceFactoryRegistry().getExtensionToFactoryMap()
+                    .put("ecore", new EcoreResourceFactoryImpl());
+            List<EPackage> packages = registerMetamodel(manager.resourceSet(), positional.get(1));
+            com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager eviction =
+                    new com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager();
+            eviction.setResidentBudget(budget);
+            manager.installEviction(eviction);
+            Map<String, Set<EReference>> resolved = new LinkedHashMap<>();
+            for (Map.Entry<String, List<String>> candidate : candidates.entrySet()) {
+                Set<EReference> references = new LinkedHashSet<>();
+                for (String label : candidate.getValue()) {
+                    references.add(reference(packages, label.trim()));
+                }
+                resolved.put(candidate.getKey(), references);
+            }
+            profiles.addAll(profiler.profile(manager, manager.attachModel(id).root(), resolved));
+        } else {
+            if (modelId != null) {
+                throw new UsageException("--model chooses a model in a store; this is a file");
+            }
+            ResourceSet resources = resourceSet();
+            List<EPackage> packages = registerMetamodel(resources, positional.get(1));
+            Resource model = resources.getResource(fileUri(positional.get(0)), true);
+            for (Map.Entry<String, List<String>> candidate : candidates.entrySet()) {
+                Set<EReference> references = new LinkedHashSet<>();
+                for (String label : candidate.getValue()) {
+                    references.add(reference(packages, label.trim()));
+                }
+                List<EObject> roots = List.copyOf(model.getContents());
+                profiles.add(profiler.profile(candidate.getKey(), roots, references));
+            }
         }
         out.print(WorkbenchReport.text(profiles));
         if (html != null) {
@@ -291,19 +332,7 @@ public final class Workbench {
         if (!Files.isDirectory(store)) {
             throw new UsageException("not a directory: " + store);
         }
-        List<StoreInspection.ModelInfo> models = StoreInspection.inspect(store).models();
-        if (modelId == null) {
-            if (models.size() != 1) {
-                throw new UsageException("the store holds " + models.size() + " models; choose one with --model: "
-                        + models.stream().map(StoreInspection.ModelInfo::id).toList());
-            }
-            modelId = models.get(0).id();
-        } else {
-            String asked = modelId;
-            if (models.stream().noneMatch(m -> m.id().equals(asked))) {
-                throw new UsageException("the store has no model " + asked);
-            }
-        }
+        modelId = modelOf(store, modelId);
         DefaultPartitionManager manager = new DefaultPartitionManager(URI.createFileURI(store.toString()));
         manager.resourceSet().getResourceFactoryRegistry().getExtensionToFactoryMap()
                 .put("ecore", new EcoreResourceFactoryImpl());
@@ -321,6 +350,163 @@ public final class Workbench {
         return 0;
     }
 
+    /** Fits a workload mix to a trace recorded on a store, and prints the bench options that run it. */
+    private static int fit(List<String> args, PrintStream out) throws IOException {
+        List<String> positional = new ArrayList<>();
+        String modelId = null;
+        int budget = 64;
+        for (int i = 0; i < args.size(); i++) {
+            String arg = args.get(i);
+            switch (arg) {
+                case "--model" -> modelId = value(args, ++i, arg);
+                case "--budget" -> budget = number(value(args, ++i, arg), arg);
+                default -> {
+                    if (arg.startsWith("--")) {
+                        throw new UsageException("unknown option for fit: " + arg);
+                    }
+                    positional.add(arg);
+                }
+            }
+        }
+        if (positional.size() != 3) {
+            throw new UsageException("fit needs a trace, the store it was recorded on, and the metamodel");
+        }
+        if (budget < 1) {
+            throw new UsageException("--budget must be at least 1");
+        }
+        Trace trace;
+        try {
+            trace = Trace.read(Path.of(positional.get(0)));
+        } catch (IOException e) {
+            throw new UsageException(e.getMessage());
+        }
+        Path store = Path.of(positional.get(1)).toAbsolutePath();
+        if (!Files.isDirectory(store)) {
+            throw new UsageException("not a directory: " + store);
+        }
+        String id = modelOf(store, modelId);
+        DefaultPartitionManager manager = new DefaultPartitionManager(URI.createFileURI(store.toString()));
+        manager.resourceSet().getResourceFactoryRegistry().getExtensionToFactoryMap()
+                .put("ecore", new EcoreResourceFactoryImpl());
+        registerMetamodel(manager.resourceSet(), positional.get(2));
+        com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager eviction =
+                new com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager();
+        eviction.setResidentBudget(budget);
+        manager.installEviction(eviction);
+        Map<String, String> partitionOf = TraceFit.partitionsOf(manager, manager.attachModel(id).root());
+        int partitions = (int) partitionOf.values().stream().distinct().count();
+        try {
+            out.print(TraceFit.fit(trace, partitionOf, partitions).text());
+        } catch (IllegalArgumentException e) {
+            throw new UsageException(e.getMessage());
+        }
+        return 0;
+    }
+
+    /** Simulates a mix on each candidate under each budget, and prints the estimates. */
+    private static int simulate(List<String> args, PrintStream out) throws IOException {
+        List<String> positional = new ArrayList<>();
+        List<String> fragments = new ArrayList<>();
+        Map<String, List<String>> candidates = new LinkedHashMap<>();
+        List<Long> budgets = new ArrayList<>();
+        String mixSpec = null;
+        double zipf = 0;
+        int operations = 10_000;
+        long seed = 1;
+        Path calibrationCsv = null;
+        for (int i = 0; i < args.size(); i++) {
+            String arg = args.get(i);
+            switch (arg) {
+                case "--fragment" -> fragments.add(value(args, ++i, arg));
+                case "--candidate" -> candidate(value(args, ++i, arg), candidates);
+                case "--budget" -> budgets.add((long) number(value(args, ++i, arg), arg));
+                case "--mix" -> mixSpec = value(args, ++i, arg);
+                case "--zipf" -> zipf = decimal(value(args, ++i, arg), arg);
+                case "--operations" -> operations = number(value(args, ++i, arg), arg);
+                case "--seed" -> seed = number(value(args, ++i, arg), arg);
+                case "--calibration" -> calibrationCsv = Path.of(value(args, ++i, arg));
+                default -> {
+                    if (arg.startsWith("--")) {
+                        throw new UsageException("unknown option for simulate: " + arg);
+                    }
+                    positional.add(arg);
+                }
+            }
+        }
+        if (positional.size() != 2) {
+            throw new UsageException("simulate needs a model and its metamodel");
+        }
+        candidates = withFragments(fragments, candidates);
+        if (candidates.isEmpty()) {
+            throw new UsageException("simulate needs --fragment or --candidate");
+        }
+        if (budgets.isEmpty()) {
+            throw new UsageException("simulate needs at least one --budget, in partitions");
+        }
+        if (mixSpec == null) {
+            throw new UsageException("simulate needs --mix");
+        }
+        WorkloadMix mix;
+        try {
+            mix = WorkloadMix.of(mixSpec, zipf, 1, operations);
+        } catch (IllegalArgumentException e) {
+            throw new UsageException(e.getMessage());
+        }
+        Simulator.Calibration calibration = null;
+        if (calibrationCsv != null) {
+            try {
+                calibration = Simulator.Calibration.fromCsv(calibrationCsv);
+            } catch (IllegalArgumentException e) {
+                throw new UsageException(calibrationCsv + ": " + e.getMessage());
+            }
+        }
+        ResourceSet resources = resourceSet();
+        List<EPackage> packages = registerMetamodel(resources, positional.get(1));
+        Resource model = resources.getResource(fileUri(positional.get(0)), true);
+        StringBuilder text = new StringBuilder();
+        text.append(String.format(java.util.Locale.ROOT, "Mix %s, zipf %.2f, %,d operations, seed %d%n", mix.spec(),
+                zipf, operations, seed));
+        if (calibration != null) {
+            text.append(String.format(java.util.Locale.ROOT,
+                    "Calibration: a load costs %.3f ms + %.5f ms an object (%d bench cells)%n",
+                    calibration.fixedMs(), calibration.perObjectMs(), calibration.points()));
+        }
+        text.append(String.format(java.util.Locale.ROOT, "%-16s %8s %10s %10s %14s%s%n", "candidate", "budget",
+                "loads", "hit ratio", "objects/load", calibration == null ? "" : "      load ms"));
+        for (Map.Entry<String, List<String>> candidate : candidates.entrySet()) {
+            Set<EReference> references = new LinkedHashSet<>();
+            for (String label : candidate.getValue()) {
+                references.add(reference(packages, label.trim()));
+            }
+            int[] sizes = StructureProfiler.partitionSizes(List.copyOf(model.getContents()), references);
+            for (long budget : budgets) {
+                Simulator.Result r = Simulator.simulate(candidate.getKey(), sizes, mix, budget, seed, calibration);
+                text.append(String.format(java.util.Locale.ROOT, "%-16s %8d %,10d %9.1f%% %14.1f%s%n",
+                        candidate.getKey(), budget, r.loads(), 100 * r.hitRatio(), r.objectsPerLoad(),
+                        calibration == null ? "" : String.format(java.util.Locale.ROOT, " %,12.1f", r.loadMs())));
+            }
+        }
+        text.append("Estimates from a cache simulation, to rank candidates by; measure the best few with bench.\n");
+        out.print(text);
+        return 0;
+    }
+
+    /** The model {@code asked} for in the store, or its only model if none was. */
+    private static String modelOf(Path store, String asked) throws IOException {
+        List<StoreInspection.ModelInfo> models = StoreInspection.inspect(store).models();
+        if (asked == null) {
+            if (models.size() != 1) {
+                throw new UsageException("the store holds " + models.size() + " models; choose one with --model: "
+                        + models.stream().map(StoreInspection.ModelInfo::id).toList());
+            }
+            return models.get(0).id();
+        }
+        if (models.stream().noneMatch(m -> m.id().equals(asked))) {
+            throw new UsageException("the store has no model " + asked);
+        }
+        return asked;
+    }
+
     private static int bench(List<String> args, PrintStream out) throws IOException {
         List<String> positional = new ArrayList<>();
         Map<String, List<String>> candidates = new LinkedHashMap<>();
@@ -333,6 +519,10 @@ public final class Workbench {
         boolean navigate = false;
         Path csv = null;
         Path trace = null;
+        String mixSpec = null;
+        double zipf = 0;
+        int session = 1;
+        int operations = 500;
         Path work = null;
         int repeats = 3;
         int reads = 200;
@@ -359,6 +549,10 @@ public final class Workbench {
                 }
                 case "--csv" -> csv = Path.of(value(args, ++i, arg));
                 case "--trace" -> trace = Path.of(value(args, ++i, arg));
+                case "--mix" -> mixSpec = value(args, ++i, arg);
+                case "--zipf" -> zipf = decimal(value(args, ++i, arg), arg);
+                case "--session" -> session = number(value(args, ++i, arg), arg);
+                case "--operations" -> operations = number(value(args, ++i, arg), arg);
                 case "--workload" -> workloads.add(value(args, ++i, arg));
                 case "--repeats" -> repeats = number(value(args, ++i, arg), arg);
                 case "--reads" -> reads = number(value(args, ++i, arg), arg);
@@ -413,15 +607,34 @@ public final class Workbench {
             }
             resolved.put(candidate.getKey(), references);
         }
+        WorkloadMix mix = null;
+        if (mixSpec != null) {
+            try {
+                mix = WorkloadMix.of(mixSpec, zipf, session, operations);
+            } catch (IllegalArgumentException e) {
+                throw new UsageException(e.getMessage());
+            }
+        }
+        List<String> chosenWorkloads = new ArrayList<>(workloads);
+        if (chosenWorkloads.isEmpty()) {
+            if (trace != null) {
+                chosenWorkloads.add(WorkloadBench.REPLAY);
+            }
+            if (mix != null) {
+                chosenWorkloads.add(WorkloadBench.MIX);
+            }
+            if (chosenWorkloads.isEmpty()) {
+                chosenWorkloads.addAll(WorkloadBench.WORKLOADS);
+            }
+        }
         WorkloadBench.Settings settings;
         try {
             boolean inBytes = !byteBudgets.isEmpty();
             List<Long> chosen = inBytes ? byteBudgets : budgets.isEmpty() ? List.of(0L) : budgets;
             settings = new WorkloadBench.Settings(resolved, chosen, inBytes,
-                    !workloads.isEmpty() ? workloads
-                            : trace != null ? List.of(WorkloadBench.REPLAY) : WorkloadBench.WORKLOADS,
-                    repeats, reads, warmup, updates, hot, new LinkedHashSet<>(readClasses), navigate, heap, seed, true,
-                    csv == null ? null : csv.toAbsolutePath(), trace == null ? null : trace.toAbsolutePath());
+                    chosenWorkloads, repeats, reads, warmup, updates, hot, new LinkedHashSet<>(readClasses), navigate,
+                    heap, seed, true, csv == null ? null : csv.toAbsolutePath(),
+                    trace == null ? null : trace.toAbsolutePath(), mix);
         } catch (IllegalArgumentException e) {
             throw new UsageException(e.getMessage());
         }

@@ -128,6 +128,15 @@ The bench reports loads, objects per load, mean load time, evictions and sidecar
 A trace hook (phase 2): a listener on the access strategy that records which objects an operation touched, by ID,
 without holding them. A read-only walk over a stored model (phase 3), for profiling models larger than the heap.
 
+The read-only walk is built for 2.7.0, ahead of the rest of phase 3: `workbench profile <store>` profiles a stored
+model with two passes of Tessera's evicting walk under a budget, holding each object's ID and partitions rather than
+the objects, and gives the same profile as the model held in memory. Fitting a mix to a recorded trace is built too:
+`workbench fit` takes the share of lookups and saves and the Zipf skew of lookups over partitions, the parameters a
+trace shows; the calibrated simulator is begun as well: `workbench simulate` replays a mix through an LRU cache of the
+budget's size, partition by partition, and turns loads into time with a line (a fixed cost plus a cost per object)
+fitted to a bench CSV. Across 32 cells of the library model its loads were within 12% of the bench's and ranked the
+cells the same way. It models loads only, not a `follow`'s cross-reference lookups, the sidecars or saves.
+
 The trace hook is built for 2.7.0, on the manager rather than the access strategy: `addAccessListener` tells of each
 lookup across a partition boundary (a proxy resolved as the application navigates, or `resolve`), which is what a
 partitioning makes cost differently. Reads inside a loaded partition are field reads that EMF does not report, so the
@@ -213,7 +222,11 @@ copies data.
 ### 6.5 Where it fits the phases
 
 - **Phase 2:** the twin generator (option B, with A as its fallback), the workload templates and a parametric mix,
-  replay on the bench, and the profile extended to record per-reference distributions.
+  replay on the bench, and the profile extended to record per-reference distributions. Built for 2.7.0: the mix, with
+  skew, session length and four presets (`browse`, `edit`, `build`, `churn`). The presets stand in for the
+  templates: the study's own scenarios (cold reads, the update-save change kinds, build sessions, traversal and
+  fan-out) are not offered as presets, since the generic `read`, `update` and `walk` workloads already cover the
+  ones that apply to any model.
 - **Phase 3:** the calibrated simulator for what-if sweeps, and fitting a mix from recorded traces.
 - **Validation first:** generate twins of the study's library model and check that the bench reproduces the
   whitepaper's partition-size and eviction results before trusting it on other models.
@@ -237,8 +250,8 @@ the research runner, reporting p50 and p95 latency, heap, save time and bytes, w
 synthetic twin generator (begun: `workbench twin`, from the metamodel and a real model, in memory) and workload
 templates (section 6). Begun: `workbench bench`, with generic workloads (open, read, follow, update, walk) in
 forked JVMs, which gives the same choice between candidates on a twin as on its original; and the run-time metrics
-with their JMX bean (5.2), which the bench reports for each cell; and the trace recorder (5.3), whose traces the
-bench replays. Done when the bench
+with their JMX bean (5.2), which the bench reports for each cell; the trace recorder (5.3), whose traces the
+bench replays; and a parametric mix with presets (`--mix`, section 6.2). Done when the bench
 reproduces the study's partition-size result on the library model, from a twin as well as from the original.
 
 #### Phase 2's done-criterion, written before the runs (2026-12-15)
