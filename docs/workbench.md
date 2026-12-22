@@ -165,6 +165,11 @@ The workloads are generic, so they run on any model:
 | `update` | Changes a string attribute of a random object and saves, `--updates` times | save p50 and p95, bytes written |
 | `walk` | Visits the whole model with Tessera's evicting walk | walk time, objects visited, heap |
 
+`read`, `follow`, `update` and `walk` also report what Tessera did while they were measured, from its run-time
+counters (`manager.metrics()`): `loads`, `objects per load`, `load ms mean`, `evictions` and `sidecar shard reads`.
+They explain a latency: a candidate whose reads are slow because each load brings in a large partition shows it in
+objects per load, and one whose budget is too small shows evictions close to its loads.
+
 For example, on a library of 300 branches with a budget of 32 partitions, partitioning by branch or by shelf:
 
 ```text

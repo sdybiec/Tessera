@@ -43,6 +43,16 @@ class ConfigurationGuideExamplesTest {
     }
 
     @Test
+    void runTimeMetricsCountWhatAWalkDidAndTheJmxBeanReportsThem() throws Exception {
+        ConfigurationGuideExamples.RuntimeMetrics r = ConfigurationGuideExamples.runtimeMetrics(tmp);
+        assertTrue(r.loads() >= 6, "the walk loaded every branch: " + r.loads());
+        assertTrue(r.objectsPerLoad() > 1, "a branch and its books: " + r.objectsPerLoad());
+        assertTrue(r.evictions() > 0, "a budget of 2 evicts behind the walk");
+        assertTrue(r.beanLoads() >= r.loads(), "the bean reads the same counters");
+        assertTrue(r.unregistered(), "closing the registration removes the bean");
+    }
+
+    @Test
     void aWholeModelPassRunsWithEvictionSuspended() {
         ConfigurationGuideExamples.WholeModelPass r = ConfigurationGuideExamples.wholeModelPass(tmp);
         assertEquals(r.partitions(), r.residentDuring(), "the pass holds the whole model while the scope is open");

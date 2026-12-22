@@ -129,13 +129,16 @@ final class PartitionResource extends XMIResourceImpl {
                 // Unrecorded: an application's transaction that collects notifications would otherwise keep the
                 // loaded root in them until it closes, and so the whole partition, evicted or not.
                 manager.unrecorded(() -> {
+                    long start = System.nanoTime();
                     try {
                         load.run();
                     } catch (IOException e) {
                         unread[0] = e;
                         return;
                     }
+                    long read = System.nanoTime();
                     manager.onPartitionLoaded(this); // register-on-load (§10.5), which reads the sidecars
+                    manager.recordLoad(read - start, System.nanoTime() - read);
                 });
                 if (unread[0] != null) {
                     throw unread[0];

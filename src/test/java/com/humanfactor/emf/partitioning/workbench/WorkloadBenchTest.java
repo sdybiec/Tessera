@@ -105,6 +105,11 @@ class WorkloadBenchTest {
         WorkloadBench.Cell read = find(cells, "branches", 0, "read");
         assertTrue(read.median("p95 ms") >= read.median("p50 ms"));
         assertTrue(find(cells, "branches", 0, "follow").median("references followed") > 0);
+        // What Tessera did while each workload ran, from its run-time counters: a cold walk loads every partition.
+        assertTrue(walk.median("loads") > 0, "the walk loaded partitions");
+        assertTrue(walk.median("objects per load") > 0);
+        assertTrue(walk.median("evictions") > 0, "a budget of 4 partitions evicts during a walk of all of them");
+        assertTrue(find(cells, "branches", 0, "follow").median("loads") >= 0);
         for (long budget : List.of(0L, 4L)) {
             WorkloadBench.Cell update = find(cells, "branches", budget, "update");
             assertTrue(update.median("bytes written p50") > 0, "each update is saved, budget " + budget);
@@ -207,8 +212,8 @@ class WorkloadBenchTest {
                 settings(List.of(0L), List.of("update"), true), line -> { });
 
         WorkloadBench.Cell update = find(cells, "shelves", 0, "update");
-        assertEquals(Set.of("bytes written p50", "heap MiB", "open ms", "save p50 ms", "save p95 ms"),
-                update.metrics().keySet());
+        assertEquals(Set.of("bytes written p50", "heap MiB", "open ms", "save p50 ms", "save p95 ms", "loads",
+                "objects per load", "load ms mean", "evictions", "sidecar shard reads"), update.metrics().keySet());
         assertTrue(update.median("bytes written p50") > 0);
     }
 

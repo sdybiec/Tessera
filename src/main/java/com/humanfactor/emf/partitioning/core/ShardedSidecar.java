@@ -350,6 +350,7 @@ final class ShardedSidecar {
         SidecarResource loaded = shards.get(name);
         if (loaded != null) {
             loaded.lastUsed = store.tick();
+            store.countHit();
             return loaded;
         }
         Stored stored = stored(name);
@@ -467,6 +468,7 @@ final class ShardedSidecar {
         SidecarResource shard = new SidecarResource(file, entryClass,
                 "Tessera " + prefix + " shard " + name + "." + SidecarFormat.PROPERTIES.extension());
         shard.setFormat(format);
+        store.countRead();
         try (InputStream in = converter.createInputStream(file, Map.of())) {
             shard.load(in, Map.of());
         } catch (IOException e) {

@@ -678,6 +678,42 @@ Watch these signals:
 partitions to split, tiny cold ones to merge). Hints are advisory — the administrator or the
 `GranularityController` decides whether to act.
 
+### Run-time metrics and JMX
+
+From 2.7.0, `manager.metrics()` returns the run-time counters the study found decide granularity: loads and the time
+they take, split into reading the partition and registering it (the sidecar lookups a load makes); the objects each
+load brings in; boundary crossings and how many found their partition loaded; evictions; saves; sidecar shard reads
+and the lookups served from memory; and the sidecars' memory. It lists no partitions and reads no file sizes, so
+unlike `statistics()` it is cheap enough to poll. The counts run from the manager's creation: subtract two snapshots
+with `minus` to measure an interval.
+
+`JmxMetrics.register` exports them as a JMX bean, for JConsole, VisualVM, or an agent that forwards JMX to your
+monitoring. Tessera registers nothing itself, and the bundle imports JMX optionally.
+
+<!-- snippet: ../src/main/java/com/humanfactor/emf/partitioning/examples/tutorial/ConfigurationGuideExamples.java#metrics -->
+```java
+try (JmxMetrics.Registration jmx = JmxMetrics.register(manager::metrics, "library")) {
+    // monitoring now reads com.humanfactor.emf.partitioning:type=PartitionManager,name="library"
+    PartitioningMetrics before = manager.metrics(); // counters only: cheap enough to poll
+    try (PartitionWalk walk = manager.walk(root)) {
+        walk.forEachRemaining(object -> { });
+    }
+    PartitioningMetrics during = manager.metrics().minus(before); // what the walk made Tessera do
+}
+```
+
+Read them together:
+
+| Signal | Source | What it tells you |
+|---|---|---|
+| **objects per load** | `meanObjectsPerLoad()` | how much each crossing brings in: large ⇒ partitions coarser than reads need. |
+| **load time** | `meanLoadMillis()`, `loadReadNanos` / `loadRegisterNanos` | what a miss costs; registration time that rivals reading points at the sidecars. |
+| **resolve hit ratio** | `resolveHitRatio()` | as `cacheHitRatio()` above, over an interval. |
+| **evictions** against **loads** | `evictions()`, `loads()` | close together ⇒ the budget is too small for the working set (thrashing). |
+| **sidecar hit ratio** | `sidecarHitRatio()`, `sidecarShardReads()` | low ⇒ the sidecar memory budget is too small for the partitions in use. |
+
+The [Tessera Workbench](workbench.md)'s bench reports these for each candidate it measures.
+
 ---
 
 ## 7. Storage backend
@@ -812,4 +848,5 @@ an object store) or `PartitionStore` directly.
 | Concurrency policy | `ConcurrencyController.configure` | `PESSIMISTIC` | §4 |
 | Model lifecycle | `attachModel` / `releaseModel` / `deleteModel` | — | §5 |
 | Statistics | `manager.statistics()` / `StatisticsReport` | — | §6 |
+| Run-time metrics | `manager.metrics()` / `JmxMetrics.register` | — | §6 |
 | Partition load options | `manager.resourceSet().getLoadOptions()` | ID references deferred | Integrating |

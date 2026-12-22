@@ -44,6 +44,7 @@ import com.humanfactor.emf.partitioning.core.PartitionWalk;
 import com.humanfactor.emf.partitioning.core.Partition;
 import com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager;
 import com.humanfactor.emf.partitioning.eviction.EvictionEstimators;
+import com.humanfactor.emf.partitioning.observability.PartitioningMetrics;
 import com.humanfactor.emf.partitioning.strategy.PartitioningStrategy;
 
 /**
@@ -402,6 +403,7 @@ public final class WorkloadBench {
             for (int i = 0; i < warmup; i++) {
                 read(manager, resources, root, pick(readable, random), follow, navigate);
             }
+            PartitioningMetrics before = manager.metrics();
             double[] latencies = new double[reads];
             long followed = 0;
             for (int i = 0; i < reads; i++) {
@@ -417,6 +419,7 @@ public final class WorkloadBench {
             if (follow) {
                 out.put("references followed", (double) followed);
             }
+            explain(out, manager.metrics().minus(before));
             out.put("heap MiB", heapMiB());
         } else if (workload.equals("update")) {
             if (writable.isEmpty()) {
@@ -425,6 +428,7 @@ public final class WorkloadBench {
             for (int i = 0; i < warmup && i < 5; i++) {
                 update(manager, resources, writable.get(random.nextInt(writable.size())), random);
             }
+            PartitioningMetrics before = manager.metrics();
             double[] saves = new double[updates];
             double[] written = new double[updates];
             for (int i = 0; i < updates; i++) {
@@ -439,8 +443,10 @@ public final class WorkloadBench {
             out.put("save p50 ms", saves[(updates - 1) / 2]);
             out.put("save p95 ms", saves[(int) Math.ceil(0.95 * updates) - 1]);
             out.put("bytes written p50", written[(updates - 1) / 2]);
+            explain(out, manager.metrics().minus(before));
             out.put("heap MiB", heapMiB());
         } else if (workload.equals("walk")) {
+            PartitioningMetrics before = manager.metrics();
             long start = System.nanoTime();
             long visited = 1;
             try (PartitionWalk walk = manager.walk(root)) {
@@ -451,6 +457,7 @@ public final class WorkloadBench {
             }
             out.put("walk ms", ms(System.nanoTime() - start));
             out.put("objects visited", (double) visited);
+            explain(out, manager.metrics().minus(before));
             out.put("heap MiB", heapMiB());
         }
         return out;
@@ -675,6 +682,18 @@ public final class WorkloadBench {
 
     private static double ms(long nanos) {
         return nanos / 1e6;
+    }
+
+    /**
+     * What Tessera did while a workload was measured, from its run-time counters: the loads, how many objects each
+     * brought in and how long each took, the evictions, and the sidecar shard reads. They explain a latency.
+     */
+    private static void explain(Map<String, Double> out, PartitioningMetrics during) {
+        out.put("loads", (double) during.loads());
+        out.put("objects per load", during.meanObjectsPerLoad());
+        out.put("load ms mean", during.meanLoadMillis());
+        out.put("evictions", (double) during.evictions());
+        out.put("sidecar shard reads", (double) during.sidecarShardReads());
     }
 
     private static double heapMiB() {
