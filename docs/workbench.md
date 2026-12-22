@@ -345,6 +345,16 @@ a test keeps them within 20%. It leaves out what it cannot see without EMF: a `f
 targets, the sidecars, saves and the time of anything but loads. Use it to narrow the candidates, not to predict a
 latency.
 
+## In Eclipse
+
+The Workbench's Eclipse views are plug-ins in this repository's
+[`workbench-ui`](https://github.com/sdybiec/Tessera/tree/main/workbench-ui) folder, for Eclipse 2026-09. The first,
+**Tessera Store**, shows what `inspect` reports: a summary line, the partitions largest first in a table, and the
+findings. Its toolbar opens a store directory, reads it again, and saves the HTML report. Like `inspect`, it loads no
+partition and changes nothing. The second, **Tessera Profile**, shows what `profile` reports for a model file and the
+candidates you type, and saves its HTML report too. The views need a Tessera bundle that exports the `workbench`
+package, as releases do from 2.7.0; until then, build them from the repository, as the folder's README describes.
+
 ## From code
 
 Both are plain APIs:
@@ -364,4 +374,5 @@ recorder and its `Trace` reader are in `com.humanfactor.emf.partitioning.workben
 
 The bench runs on local stores only, not S3, and the mix's presets are guesses, not the study's own scenarios. The
 simulator models loads only; what else phase 3 of the [proposal](research/proposal-workbench.md) might add to it is
-open.
+open. The Eclipse views cover inspecting a store and profiling a model file; the bench and the simulator have no view
+yet.

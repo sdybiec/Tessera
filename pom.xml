@@ -362,7 +362,8 @@
         EMF Bindery can install. bnd computes Import-Package from the bytecode (only EMF
         packages) and Require-Capability for the Java release; the jar plugin below writes the
         manifest it generates. Exported: the framework packages the Javadoc groups as
-        "Partitioning framework", and the helpers for EMF.Edit applications (edit, jface, testkit).
+        "Partitioning framework", the helpers for EMF.Edit applications (edit, jface, testkit), and the
+        workbench, for the Workbench's Eclipse views (workbench-ui).
         Those use EMF.Edit and JFace, optional dependencies, so their packages are optional imports:
         the bundle resolves without them. So are the JMX packages, used only by JmxMetrics. Not exported but still in the jar: internal.* (ADR 0015's
         bookkeeping model) and the examples, demo, benchmark and workload packages.
@@ -401,6 +402,7 @@ Export-Package: \
   com.humanfactor.emf.partitioning.strategy;version=${tessera.api.version},\
   com.humanfactor.emf.partitioning.uri;version=${tessera.api.version},\
   com.humanfactor.emf.partitioning.validation;version=${tessera.api.version},\
+  com.humanfactor.emf.partitioning.workbench;version=${tessera.api.version},\
   com.humanfactor.emf.partitioning.edit;version=${tessera.api.version},\
   com.humanfactor.emf.partitioning.jface;version=${tessera.api.version},\
   com.humanfactor.emf.partitioning.testkit;version=${tessera.api.version}

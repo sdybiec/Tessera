@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<!-- SPDX-License-Identifier: EPL-2.0 -->
+<plugin>
+   <extension point="org.eclipse.ui.views">
+      <category
+            id="com.humanfactor.emf.partitioning.workbench.ui.category"
+            name="Tessera"/>
+      <view
+            id="com.humanfactor.emf.partitioning.workbench.ui.storeView"
+            name="Tessera Store"
+            category="com.humanfactor.emf.partitioning.workbench.ui.category"
+            class="com.humanfactor.emf.partitioning.workbench.ui.StoreView"/>
+      <view
+            id="com.humanfactor.emf.partitioning.workbench.ui.profileView"
+            name="Tessera Profile"
+            category="com.humanfactor.emf.partitioning.workbench.ui.category"
+            class="com.humanfactor.emf.partitioning.workbench.ui.ProfileView"/>
+   </extension>
+</plugin>

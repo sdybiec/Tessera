@@ -169,6 +169,43 @@ jobs:
           path: samples/project-tracker-editor/**/target/surefire-reports/*
           if-no-files-found: ignore
 
+  # Tessera Workbench's Eclipse views (workbench-ui), built as Eclipse plug-ins with Tycho against the Eclipse
+  # release, and their UI test run in a workbench under Xvfb. JDK 21, as that release needs. It installs the framework
+  # first, since the views use Workbench classes that may not be on Maven Central yet.
+  workbench-ui:
+    name: workbench views (Tycho, JDK 21)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      # Holds the Eclipse release's bundles too: Tycho keeps them under ~/.m2/repository/p2.
+      - name: Cache the local Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-ci-${{ github.job }}-jdk21-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-ci-${{ github.job }}-jdk21-
+
+      - name: Install the framework
+        run: mvn -B -ntp install -DskipTests -Dmaven.javadoc.skip=true
+
+      - name: Build the views and run their UI test
+        run: xvfb-run -a mvn -B -ntp -f workbench-ui/pom.xml verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: workbench-ui-test-reports
+          path: workbench-ui/**/target/surefire-reports/*
+          if-no-files-found: ignore
+
   # The EMF Transaction access strategy (spec §11) builds only with -Pemf-transaction, so the build
   # above never compiles it or runs its tests: the strategy's own, the manager under it, and its
   # eviction test. This runs the whole suite with the profile, where the equivalence property also

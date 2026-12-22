@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: EPL-2.0 -->
+<!--
+  Tessera Workbench's Eclipse views (workbench proposal, phase 4), built as Eclipse plug-ins with Tycho against the
+  Eclipse release. Tessera's bundle comes from Maven (the version below); everything else from the release.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.humanfactor.emf</groupId>
+  <artifactId>workbench-ui-parent</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>com.humanfactor.emf.partitioning.workbench.ui</module>
+    <module>com.humanfactor.emf.partitioning.workbench.ui.tests</module>
+  </modules>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <tycho.version>4.0.13</tycho.version>
+    <tessera.version>2.6.0</tessera.version>
+    <eclipse.release>https://download.eclipse.org/releases/2026-09/</eclipse.release>
+  </properties>
+  <repositories>
+    <repository>
+      <id>eclipse-release</id>
+      <layout>p2</layout>
+      <url>${eclipse.release}</url>
+    </repository>
+  </repositories>
+  <dependencies>
+    <!-- Tessera's jar only: its EMF imports resolve against the Eclipse release. -->
+    <dependency>
+      <groupId>com.humanfactor.emf</groupId>
+      <artifactId>partitioning</artifactId>
+      <version>${tessera.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.eclipse.tycho</groupId>
+        <artifactId>tycho-maven-plugin</artifactId>
+        <version>${tycho.version}</version>
+        <extensions>true</extensions>
+      </plugin>
+      <plugin>
+        <groupId>org.eclipse.tycho</groupId>
+        <artifactId>target-platform-configuration</artifactId>
+        <version>${tycho.version}</version>
+        <configuration>
+          <pomDependencies>consider</pomDependencies>
+          <!-- The plug-ins run on Java 17, but the Eclipse release they're built against needs Java 21. -->
+          <executionEnvironment>JavaSE-21</executionEnvironment>
+          <environments>
+            <environment>
+              <os>linux</os>
+              <ws>gtk</ws>
+              <arch>x86_64</arch>
+            </environment>
+          </environments>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
