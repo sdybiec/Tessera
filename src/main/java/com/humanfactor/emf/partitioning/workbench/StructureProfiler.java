@@ -126,6 +126,32 @@ public final class StructureProfiler {
     }
 
     /**
+     * The size, in objects, of each partition the candidate makes, in the order a walk of the model finds them:
+     * the first is the first root's partition.
+     *
+     * @since 2.7.0
+     */
+    public static int[] partitionSizes(Collection<? extends EObject> roots, Set<EReference> fragmenting) {
+        Map<EObject, Integer> partitionOf = new IdentityHashMap<>();
+        List<int[]> sizes = new ArrayList<>();
+        for (EObject root : roots) {
+            int rootPartition = start(sizes);
+            partitionOf.put(root, rootPartition);
+            sizes.get(rootPartition)[0]++;
+            TreeIterator<EObject> all = root.eAllContents();
+            while (all.hasNext()) {
+                EObject object = all.next();
+                int partition = fragmenting.contains(object.eContainmentFeature())
+                        ? start(sizes)
+                        : partitionOf.get(object.eContainer());
+                partitionOf.put(object, partition);
+                sizes.get(partition)[0]++;
+            }
+        }
+        return sizes.stream().mapToInt(s -> s[0]).toArray();
+    }
+
+    /**
      * Profiles each candidate on a stored model, which need not fit in the heap: two walks with the manager's evicting
      * walk ({@link DefaultPartitionManager#walk}), the first to find which partition each candidate puts each object
      * in, the second to count the cross-references that cross them. It holds each object's ID and its partition under

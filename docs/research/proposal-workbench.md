@@ -132,7 +132,10 @@ The read-only walk is built for 2.7.0, ahead of the rest of phase 3: `workbench 
 model with two passes of Tessera's evicting walk under a budget, holding each object's ID and partitions rather than
 the objects, and gives the same profile as the model held in memory. Fitting a mix to a recorded trace is built too:
 `workbench fit` takes the share of lookups and saves and the Zipf skew of lookups over partitions, the parameters a
-trace shows; the calibrated simulator is the part of phase 3 not yet begun.
+trace shows; the calibrated simulator is begun as well: `workbench simulate` replays a mix through an LRU cache of the
+budget's size, partition by partition, and turns loads into time with a line (a fixed cost plus a cost per object)
+fitted to a bench CSV. Across 32 cells of the library model its loads were within 12% of the bench's and ranked the
+cells the same way. It models loads only, not a `follow`'s cross-reference lookups, the sidecars or saves.
 
 The trace hook is built for 2.7.0, on the manager rather than the access strategy: `addAccessListener` tells of each
 lookup across a partition boundary (a proxy resolved as the application navigates, or `resolve`), which is what a
