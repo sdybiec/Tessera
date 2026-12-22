@@ -88,12 +88,20 @@ public final class WorkloadBench {
      */
     public static final String REPLAY = "replay";
 
+    /**
+     * The workload that runs a {@link WorkloadMix}: not among {@link #WORKLOADS}, the default set, since it needs a
+     * mix.
+     *
+     * @since 2.7.0
+     */
+    public static final String MIX = "mix";
+
     private static final String PREFIX = "BENCH ";
 
     /** What to run. */
     public record Settings(Map<String, Set<EReference>> candidates, List<Long> budgets, boolean budgetInBytes,
             List<String> workloads, int repeats, int reads, int warmup, int updates, int hot, Set<String> readClasses,
-            boolean navigate, String heap, long seed, boolean forked, Path csv, Path trace) {
+            boolean navigate, String heap, long seed, boolean forked, Path csv, Path trace, WorkloadMix mix) {
 
         /** Checks the settings. */
         public Settings {
@@ -101,14 +109,18 @@ public final class WorkloadBench {
                 throw new IllegalArgumentException("at least one candidate is needed");
             }
             for (String w : workloads) {
-                if (!WORKLOADS.contains(w) && !w.equals(REPLAY)) {
-                    throw new IllegalArgumentException("unknown workload " + w + "; known: " + WORKLOADS + " and "
-                            + REPLAY);
+                if (!WORKLOADS.contains(w) && !w.equals(REPLAY) && !w.equals(MIX)) {
+                    throw new IllegalArgumentException("unknown workload " + w + "; known: " + WORKLOADS + ", "
+                            + REPLAY + " and " + MIX);
                 }
             }
             if (workloads.contains(REPLAY) != (trace != null)) {
                 throw new IllegalArgumentException(trace == null ? "the replay workload needs a trace"
                         : "a trace is replayed by the replay workload; add it");
+            }
+            if (workloads.contains(MIX) != (mix != null)) {
+                throw new IllegalArgumentException(mix == null ? "the mix workload needs a mix"
+                        : "a mix is run by the mix workload; add it");
             }
             if (repeats < 1 || reads < 1 || warmup < 0 || updates < 1 || hot < 0) {
                 throw new IllegalArgumentException(
@@ -117,12 +129,21 @@ public final class WorkloadBench {
             readClasses = Set.copyOf(readClasses);
         }
 
-        /** As the full constructor, with no trace to replay. */
+        /** As the full constructor, with no mix. */
+        public Settings(Map<String, Set<EReference>> candidates, List<Long> budgets, boolean budgetInBytes,
+                List<String> workloads, int repeats, int reads, int warmup, int updates, int hot,
+                Set<String> readClasses, boolean navigate, String heap, long seed, boolean forked, Path csv,
+                Path trace) {
+            this(candidates, budgets, budgetInBytes, workloads, repeats, reads, warmup, updates, hot, readClasses,
+                    navigate, heap, seed, forked, csv, trace, null);
+        }
+
+        /** As the full constructor, with no trace to replay and no mix. */
         public Settings(Map<String, Set<EReference>> candidates, List<Long> budgets, boolean budgetInBytes,
                 List<String> workloads, int repeats, int reads, int warmup, int updates, int hot,
                 Set<String> readClasses, boolean navigate, String heap, long seed, boolean forked, Path csv) {
             this(candidates, budgets, budgetInBytes, workloads, repeats, reads, warmup, updates, hot, readClasses,
-                    navigate, heap, seed, forked, csv, null);
+                    navigate, heap, seed, forked, csv, null, null);
         }
 
         /**
@@ -132,7 +153,7 @@ public final class WorkloadBench {
         public Settings(Map<String, Set<EReference>> candidates, List<Long> budgets, List<String> workloads,
                 int repeats, int reads, int warmup, int updates, String heap, long seed, boolean forked) {
             this(candidates, budgets, false, workloads, repeats, reads, warmup, updates, 0, Set.of(), false, heap,
-                    seed, forked, null, null);
+                    seed, forked, null, null, null);
         }
 
         /** A budget as reported: partitions kept loaded, KiB of partition files, or "none". */
@@ -205,7 +226,8 @@ public final class WorkloadBench {
                             Integer.toString(settings.hot()), Long.toString(settings.seed()),
                             settings.readClasses().isEmpty() ? "-" : String.join(",", settings.readClasses()),
                             Integer.toString(r), settings.navigate() ? "navigation" : "uri",
-                            settings.trace() == null ? "-" : settings.trace().toString()};
+                            settings.trace() == null ? "-" : settings.trace().toString(),
+                            settings.mix() == null ? "-" : settings.mix().argument()};
                         Map<String, Double> result = settings.forked() ? fork(args, settings.heap())
                                 : measure(args);
                         result.forEach((k, v) -> values.computeIfAbsent(k, x -> new ArrayList<>()).add(v));
@@ -392,6 +414,7 @@ public final class WorkloadBench {
         int repeat = Integer.parseInt(args[13]);
         boolean navigate = args.length > 14 && args[14].equals("navigation");
         Path trace = args.length > 15 && !args[15].equals("-") ? Path.of(args[15]) : null;
+        WorkloadMix mix = args.length > 16 && !args[16].equals("-") ? WorkloadMix.fromArgument(args[16]) : null;
         Map<String, Double> out = new TreeMap<>();
         if (workload.equals("persist")) {
             return persist(store, metamodel, repeat);
@@ -471,6 +494,8 @@ public final class WorkloadBench {
             out.put("bytes written p50", written[(updates - 1) / 2]);
             explain(out, manager.metrics().minus(before));
             out.put("heap MiB", heapMiB());
+        } else if (workload.equals(MIX)) {
+            mix(manager, resources, store, mix, random, hotSeed, out);
         } else if (workload.equals(REPLAY)) {
             replay(manager, resources, store, Trace.read(trace), out);
         } else if (workload.equals("walk")) {
@@ -710,6 +735,131 @@ public final class WorkloadBench {
 
     private static double ms(long nanos) {
         return nanos / 1e6;
+    }
+
+    /**
+     * Runs {@code mix}: each operation on an object the skew picks, the operations grouped into scopes of the mix's
+     * session length, each timed on its own. An operation that cannot apply to the object picked (an update of an
+     * object with no string attribute, an add to one with no containment list, a delete with nothing added) is
+     * counted as skipped.
+     */
+    private static void mix(DefaultPartitionManager manager, ResourceSet resources, Path store, WorkloadMix mix,
+            Random random, long rankSeed, Map<String, Double> out) throws IOException {
+        Map<String, List<String>> byPartition = new LinkedHashMap<>();
+        for (String line : Files.readAllLines(store.resolveSibling(store.getFileName() + ".objects"))) {
+            String[] fields = line.split("\t");
+            byPartition.computeIfAbsent(fields[1], k -> new ArrayList<>()).add(fields[0]);
+        }
+        List<List<String>> ranked = new ArrayList<>(byPartition.values());
+        java.util.Collections.shuffle(ranked, new Random(rankSeed ^ 0x2545F4914F6CDD1DL));
+        double[] cumulative = mix.cumulative(ranked.size());
+        Map<String, List<Double>> times = new TreeMap<>();
+        List<EObject> added = new ArrayList<>();
+        long skipped = 0;
+        PartitioningMetrics before = manager.metrics();
+        long start = System.nanoTime();
+        DefaultEvictionManager.Operation scope = manager.operation();
+        try {
+            for (int i = 0; i < mix.operations(); i++) {
+                if (i > 0 && i % mix.session() == 0) {
+                    scope.close();
+                    scope = manager.operation();
+                }
+                String op = mix.draw(random);
+                int rank = java.util.Arrays.binarySearch(cumulative, random.nextDouble());
+                List<String> group = ranked.get(Math.min(rank < 0 ? -rank - 1 : rank, ranked.size() - 1));
+                String uri = group.get(random.nextInt(group.size()));
+                long t = System.nanoTime();
+                boolean done = switch (op) {
+                    case "read", "follow" -> {
+                        read(resources.getEObject(URI.createURI(uri), true), op.equals("follow"));
+                        yield true;
+                    }
+                    case "update" -> {
+                        EObject object = resources.getEObject(URI.createURI(uri), true);
+                        EAttribute attribute = stringAttribute(object);
+                        if (attribute != null) {
+                            object.eSet(attribute, String.format(Locale.ROOT, "u%016x", random.nextLong()));
+                        }
+                        yield attribute != null;
+                    }
+                    case "add" -> {
+                        EObject created = add(resources.getEObject(URI.createURI(uri), true), random);
+                        if (created != null) {
+                            added.add(created);
+                        }
+                        yield created != null;
+                    }
+                    case "delete" -> {
+                        if (added.isEmpty()) {
+                            yield false;
+                        }
+                        EcoreUtil.remove(added.remove(random.nextInt(added.size())));
+                        yield true;
+                    }
+                    case "save" -> {
+                        scope.close();
+                        manager.save();
+                        scope = manager.operation();
+                        yield true;
+                    }
+                    default -> throw new IllegalStateException(op);
+                };
+                if (done) {
+                    times.computeIfAbsent(op, k -> new ArrayList<>()).add(ms(System.nanoTime() - t));
+                } else {
+                    skipped++;
+                }
+            }
+        } finally {
+            scope.close();
+        }
+        out.put("mix ms", ms(System.nanoTime() - start));
+        times.forEach((op, list) -> {
+            double[] sorted = list.stream().mapToDouble(Double::doubleValue).sorted().toArray();
+            out.put(op + " p50 ms", sorted[(int) Math.ceil(0.50 * sorted.length) - 1]);
+            out.put(op + " p95 ms", sorted[(int) Math.ceil(0.95 * sorted.length) - 1]);
+            out.put(op + " count", (double) sorted.length);
+        });
+        out.put("skipped", (double) skipped);
+        explain(out, manager.metrics().minus(before));
+        out.put("heap MiB", heapMiB());
+    }
+
+    /** The first changeable string attribute of {@code object}'s class that is not its ID; {@code null} if none. */
+    private static EAttribute stringAttribute(EObject object) {
+        for (EAttribute attribute : object.eClass().getEAllAttributes()) {
+            if (attribute.getEAttributeType().getInstanceClass() == String.class && !attribute.isMany()
+                    && attribute.isChangeable() && !attribute.isDerived() && !attribute.isTransient()
+                    && !attribute.isID()) {
+                return attribute;
+            }
+        }
+        return null;
+    }
+
+    /** A new object in one of {@code owner}'s containment lists of a concrete class, drawn; {@code null} if none. */
+    private static EObject add(EObject owner, Random random) {
+        List<EReference> lists = new ArrayList<>();
+        for (EReference reference : owner.eClass().getEAllContainments()) {
+            if (reference.isMany() && reference.isChangeable() && !reference.getEReferenceType().isAbstract()
+                    && !reference.getEReferenceType().isInterface()) {
+                lists.add(reference);
+            }
+        }
+        if (lists.isEmpty()) {
+            return null;
+        }
+        EReference list = lists.get(random.nextInt(lists.size()));
+        EObject created = EcoreUtil.create(list.getEReferenceType());
+        EAttribute name = stringAttribute(created);
+        if (name != null) {
+            created.eSet(name, String.format(Locale.ROOT, "n%016x", random.nextLong()));
+        }
+        @SuppressWarnings("unchecked")
+        List<EObject> values = (List<EObject>) owner.eGet(list);
+        values.add(created);
+        return created;
     }
 
     /**

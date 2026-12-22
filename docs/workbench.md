@@ -196,6 +196,49 @@ Read the numbers with care:
   generated code within a few percent of them.
 - `update` changes the candidate's store; each repeat picks the same objects with new values.
 
+## Describe a workload as a mix
+
+Between the generic workloads and a recorded trace, `--mix` describes a workload by its parameters: a mix of
+operations, how skewed their choice of partition is, and how many run in each operation scope. From 2.7.0:
+
+```bash
+workbench bench model.xmi library.ecore --work /tmp/bench --mix read=60,follow=20,update=15,save=5 \
+    --zipf 1.0 --session 5 --operations 1000 --fragment Library.branches --budget 32
+```
+
+Each operation acts on an object the skew picks:
+
+| Operation | What it does |
+|---|---|
+| `read` | looks the object up, loading its partition if it is not loaded |
+| `follow` | as `read`, and resolves every cross-reference the object holds |
+| `update` | sets one of its string attributes to a new value |
+| `add` | creates an object in one of its containment lists: a new partition if the list fragments |
+| `delete` | removes an object an `add` of the same run created, so nothing else refers to it |
+| `save` | closes the scope, saves, and opens a new one |
+
+- `--zipf s` skews the choice of partition. At 0, the default, every partition is as likely. Above 0, the partitions
+  are ranked in an order drawn once from `--seed`, and the `r`-th is picked in proportion to `1 / r^s`, so a few
+  are hot. Within a partition, each object is as likely.
+- `--session n` (default 1) runs n operations in each operation scope, as an application groups the steps of one
+  user action. Eviction happens between scopes.
+- `--operations n` (default 500) is how many operations a run measures.
+
+Instead of weights, `--mix` takes a preset. Each is only a guess at a kind of application:
+
+| Preset | Mix |
+|---|---|
+| `browse` | `read=80,follow=20` |
+| `edit` | `read=50,follow=10,update=30,save=10` |
+| `build` | `read=20,add=60,update=10,save=10` |
+| `churn` | `read=30,add=25,delete=25,update=10,save=10` |
+
+With `--mix` and no `--workload`, the bench runs only `mix`. It reports, for each operation done, its p50 and p95
+time and its count, the whole run's time (`mix ms`), and the operations `skipped` because they could not apply to
+the object picked: an update of an object with no string attribute, an add to one with no containment list of a
+concrete class, a delete with nothing added. Like the other workloads, it also reports the run-time counters. A mix
+is a model of a workload, with guessed parameters: where you can, record your application and replay the trace.
+
 ## Record your application's workload and replay it
 
 From 2.7.0 the bench can replay what your application actually does, instead of its generic workloads. Record a
@@ -261,6 +304,5 @@ recorder and its `Trace` reader are in `com.humanfactor.emf.partitioning.workben
 
 ## What's not here yet
 
-The bench runs on local stores only, not S3. Templates of the study's scenarios and a parametric operation mix, the
-rest of phase 2 of the [proposal](research/proposal-workbench.md), are not built yet; nor is fitting a mix to a
-recorded trace, which the proposal puts in phase 3.
+The bench runs on local stores only, not S3. The mix's presets are guesses, not the study's own scenarios, and
+fitting a mix to a recorded trace is phase 3 of the [proposal](research/proposal-workbench.md).

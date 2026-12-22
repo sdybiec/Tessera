@@ -74,6 +74,7 @@ public final class Workbench {
                                    [--workload name]... [--repeats n] [--reads n] [--warmup n] [--updates n]
                                    [--hot n] [--read-class Class]... [--read-by uri|navigation] [--heap size]
                                    [--seed n] [--csv file] [--trace file]
+                                   [--mix preset|op=weight,... [--zipf s] [--session n] [--operations n]]
                    workbench export <store-directory> <metamodel.ecore> --out <model.xmi> [--model id]
             """;
 
@@ -333,6 +334,10 @@ public final class Workbench {
         boolean navigate = false;
         Path csv = null;
         Path trace = null;
+        String mixSpec = null;
+        double zipf = 0;
+        int session = 1;
+        int operations = 500;
         Path work = null;
         int repeats = 3;
         int reads = 200;
@@ -359,6 +364,10 @@ public final class Workbench {
                 }
                 case "--csv" -> csv = Path.of(value(args, ++i, arg));
                 case "--trace" -> trace = Path.of(value(args, ++i, arg));
+                case "--mix" -> mixSpec = value(args, ++i, arg);
+                case "--zipf" -> zipf = decimal(value(args, ++i, arg), arg);
+                case "--session" -> session = number(value(args, ++i, arg), arg);
+                case "--operations" -> operations = number(value(args, ++i, arg), arg);
                 case "--workload" -> workloads.add(value(args, ++i, arg));
                 case "--repeats" -> repeats = number(value(args, ++i, arg), arg);
                 case "--reads" -> reads = number(value(args, ++i, arg), arg);
@@ -413,15 +422,34 @@ public final class Workbench {
             }
             resolved.put(candidate.getKey(), references);
         }
+        WorkloadMix mix = null;
+        if (mixSpec != null) {
+            try {
+                mix = WorkloadMix.of(mixSpec, zipf, session, operations);
+            } catch (IllegalArgumentException e) {
+                throw new UsageException(e.getMessage());
+            }
+        }
+        List<String> chosenWorkloads = new ArrayList<>(workloads);
+        if (chosenWorkloads.isEmpty()) {
+            if (trace != null) {
+                chosenWorkloads.add(WorkloadBench.REPLAY);
+            }
+            if (mix != null) {
+                chosenWorkloads.add(WorkloadBench.MIX);
+            }
+            if (chosenWorkloads.isEmpty()) {
+                chosenWorkloads.addAll(WorkloadBench.WORKLOADS);
+            }
+        }
         WorkloadBench.Settings settings;
         try {
             boolean inBytes = !byteBudgets.isEmpty();
             List<Long> chosen = inBytes ? byteBudgets : budgets.isEmpty() ? List.of(0L) : budgets;
             settings = new WorkloadBench.Settings(resolved, chosen, inBytes,
-                    !workloads.isEmpty() ? workloads
-                            : trace != null ? List.of(WorkloadBench.REPLAY) : WorkloadBench.WORKLOADS,
-                    repeats, reads, warmup, updates, hot, new LinkedHashSet<>(readClasses), navigate, heap, seed, true,
-                    csv == null ? null : csv.toAbsolutePath(), trace == null ? null : trace.toAbsolutePath());
+                    chosenWorkloads, repeats, reads, warmup, updates, hot, new LinkedHashSet<>(readClasses), navigate,
+                    heap, seed, true, csv == null ? null : csv.toAbsolutePath(),
+                    trace == null ? null : trace.toAbsolutePath(), mix);
         } catch (IllegalArgumentException e) {
             throw new UsageException(e.getMessage());
         }
