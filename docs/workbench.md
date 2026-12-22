@@ -317,6 +317,34 @@ What a trace cannot show stays out: lookups become reads, there are no updates, 
 1. Add them to the mix by hand if the application makes them, and compare the fitted mix's results with the trace's
 own replay before relying on it.
 
+## Sweep settings with the simulator
+
+The bench takes minutes a cell, so it suits comparing a few settings. From 2.7.0, `simulate` estimates in
+milliseconds what a mix would make Tessera load, for every candidate and budget you give it, so you can sweep many
+and then measure the best few on the bench:
+
+```bash
+workbench simulate model.xmi library.ecore --fragment Library.branches \
+    --candidate shelves=Library.branches,Branch.shelves --budget 16 --budget 64 --budget 256 \
+    --mix browse --zipf 1.0 --operations 10000 --calibration bench.csv
+```
+
+It replays the mix at the level of partitions, without EMF. Each operation that looks an object up picks a
+partition as the bench's `mix` does, and the simulator looks it up in a cache of the budget's size: the root's
+partition stays loaded and counts in the budget, and a load over the budget evicts the least recently used. For each
+candidate and budget it reports the loads, the share of lookups that found their partition loaded, and the objects
+a load brings in.
+
+With `--calibration`, a CSV from `bench --csv`, it also estimates the loads' time. It fits a load's time as a fixed
+cost plus a cost per object, from the bench's own `objects per load` and `load ms mean`. Run that bench on the
+machine and store you care about, with candidates of different sizes, so the line has a spread to fit.
+
+**How far to trust it.** On the library model, across 32 cells (two mixes, two skews, two session lengths, two
+candidates, two budgets), the simulator's loads were within 12% of the bench's, and ranked the cells the same way;
+a test keeps them within 20%. It leaves out what it cannot see without EMF: a `follow`'s lookups of cross-reference
+targets, the sidecars, saves and the time of anything but loads. Use it to narrow the candidates, not to predict a
+latency.
+
 ## From code
 
 Both are plain APIs:
@@ -334,5 +362,6 @@ recorder and its `Trace` reader are in `com.humanfactor.emf.partitioning.workben
 
 ## What's not here yet
 
-The bench runs on local stores only, not S3. The mix's presets are guesses, not the study's own scenarios, and
-fitting a mix to a recorded trace is phase 3 of the [proposal](research/proposal-workbench.md).
+The bench runs on local stores only, not S3, and the mix's presets are guesses, not the study's own scenarios. The
+simulator models loads only; what else phase 3 of the [proposal](research/proposal-workbench.md) might add to it is
+open.
