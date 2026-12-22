@@ -11,5 +11,10 @@
             name="Tessera Store"
             category="com.humanfactor.emf.partitioning.workbench.ui.category"
             class="com.humanfactor.emf.partitioning.workbench.ui.StoreView"/>
+      <view
+            id="com.humanfactor.emf.partitioning.workbench.ui.profileView"
+            name="Tessera Profile"
+            category="com.humanfactor.emf.partitioning.workbench.ui.category"
+            class="com.humanfactor.emf.partitioning.workbench.ui.ProfileView"/>
    </extension>
 </plugin>

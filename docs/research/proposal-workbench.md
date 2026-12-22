@@ -472,8 +472,9 @@ far faster than the study measured (13.2 against 85.0 s, after the bookkeeping f
 the study's show the same.
 
 **Phase 4: in the IDE** (begun). Eclipse views over the same engine, as plug-ins in `workbench-ui`, for Eclipse
-2026-09. First, the Tessera Store view: the inspection of a store directory, as a summary, a table of partitions and
-the findings, with the HTML report one click away. Next: the profile, bench and simulator results as views.
+2026-09. Built: the Tessera Store view, the inspection of a store directory as a summary, a table of partitions and
+the findings; and the Tessera Profile view, the profile of a model file under the candidates typed in it. Each saves
+its HTML report. Next: the bench and simulator results as views.
 
 ## 8. Open questions
 

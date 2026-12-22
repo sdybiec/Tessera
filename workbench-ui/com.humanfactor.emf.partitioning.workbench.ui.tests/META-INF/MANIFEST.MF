@@ -11,4 +11,5 @@ Require-Bundle: com.humanfactor.emf.partitioning.workbench.ui,
  org.eclipse.emf.ecore,
  org.eclipse.emf.ecore.xmi,
  org.eclipse.ui
-Import-Package: org.junit;version="[4.13,5)"
+Import-Package: org.junit;version="[4.13,5)",
+ org.junit.function;version="[4.13,5)"

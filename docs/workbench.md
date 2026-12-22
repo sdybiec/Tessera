@@ -250,8 +250,9 @@ The Workbench's Eclipse views are plug-ins in this repository's
 [`workbench-ui`](https://github.com/sdybiec/Tessera/tree/main/workbench-ui) folder, for Eclipse 2026-09. The first,
 **Tessera Store**, shows what `inspect` reports: a summary line, the partitions largest first in a table, and the
 findings. Its toolbar opens a store directory, reads it again, and saves the HTML report. Like `inspect`, it loads no
-partition and changes nothing. The views need a Tessera bundle that exports the `workbench` package, as releases do
-from 2.7.0; until then, build them from the repository, as the folder's README describes.
+partition and changes nothing. The second, **Tessera Profile**, shows what `profile` reports for a model file and the
+candidates you type, and saves its HTML report too. The views need a Tessera bundle that exports the `workbench`
+package, as releases do from 2.7.0; until then, build them from the repository, as the folder's README describes.
 
 ## From code
 

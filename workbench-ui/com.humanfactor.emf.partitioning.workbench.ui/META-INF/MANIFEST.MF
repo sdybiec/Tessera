@@ -9,5 +9,7 @@ Automatic-Module-Name: com.humanfactor.emf.partitioning.workbench.ui
 Export-Package: com.humanfactor.emf.partitioning.workbench.ui
 Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.ui,
+ org.eclipse.emf.ecore,
+ org.eclipse.emf.ecore.xmi,
  com.humanfactor.emf.partitioning
 Bundle-ActivationPolicy: lazy
