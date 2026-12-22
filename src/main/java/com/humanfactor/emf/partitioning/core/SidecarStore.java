@@ -69,6 +69,9 @@ final class SidecarStore {
     private boolean journaled;
     /** The clock {@link #tick} reads. */
     private long clock;
+    /** Shard files read from the store, and shard lookups served from memory (PartitioningMetrics). */
+    private final java.util.concurrent.atomic.LongAdder shardReads = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder shardHits = new java.util.concurrent.atomic.LongAdder();
 
     /**
      * @param setting the format to write a store in that has no marker yet
@@ -91,6 +94,24 @@ final class SidecarStore {
      */
     long tick() {
         return ++clock;
+    }
+
+    /** A shard file read from the store. */
+    void countRead() {
+        shardReads.increment();
+    }
+
+    /** A shard lookup served from memory. */
+    void countHit() {
+        shardHits.increment();
+    }
+
+    long shardReads() {
+        return shardReads.sum();
+    }
+
+    long shardHits() {
+        return shardHits.sum();
     }
 
     URIConverter converter() {

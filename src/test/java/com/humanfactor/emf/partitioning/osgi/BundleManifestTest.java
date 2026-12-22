@@ -61,6 +61,9 @@ class BundleManifestTest {
         assertTrue(optional.stream().anyMatch(n -> n.startsWith("org.eclipse.emf.edit")), "EMF.Edit is imported");
         assertTrue(optional.stream().anyMatch(n -> n.startsWith("org.eclipse.jface")), "JFace is imported");
         assertFalse(imports.get("org.eclipse.emf.ecore").contains("optional"), "EMF itself stays required");
+        for (String jmx : List.of("java.lang.management", "javax.management")) {
+            assertTrue(imports.get(jmx).contains("resolution:=optional"), "JMX is optional (JmxMetrics): " + jmx);
+        }
     }
 
     /** A manifest header's clauses by package name, splitting at commas outside quotes. */

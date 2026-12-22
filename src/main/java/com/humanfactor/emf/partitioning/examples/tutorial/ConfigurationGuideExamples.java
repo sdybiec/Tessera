@@ -2,11 +2,15 @@
 
 package com.humanfactor.emf.partitioning.examples.tutorial;
 
+import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
+
+import javax.management.MBeanServer;
+import javax.management.ObjectName;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
@@ -32,6 +36,8 @@ import com.humanfactor.emf.partitioning.examples.extlib.Library;
 import com.humanfactor.emf.partitioning.granularity.DefaultGranularityController;
 import com.humanfactor.emf.partitioning.granularity.PartitionMetrics;
 import com.humanfactor.emf.partitioning.granularity.RepartitionAction;
+import com.humanfactor.emf.partitioning.observability.JmxMetrics;
+import com.humanfactor.emf.partitioning.observability.PartitioningMetrics;
 import com.humanfactor.emf.partitioning.store.HttpS3Api;
 import com.humanfactor.emf.partitioning.store.ManifestCommit;
 import com.humanfactor.emf.partitioning.store.PartitionStore;
@@ -178,6 +184,53 @@ public final class ConfigurationGuideExamples {
         }
         // snippet:end bounded-walk
         return new BoundedWalk(manager.partitions().size(), objects, expected, proxies, peak, resident(manager));
+    }
+
+    // --- §6 Run-time metrics and JMX -------------------------------------------------------------
+
+    /**
+     * @param loads          partitions the walk loaded
+     * @param objectsPerLoad objects each of those loads brought in, on average
+     * @param evictions      partitions evicted while it walked
+     * @param beanLoads      the loads the JMX bean reported, read through the platform MBean server
+     * @param unregistered   closing the registration removed the bean
+     */
+    public record RuntimeMetrics(long loads, double objectsPerLoad, long evictions, long beanLoads,
+                                 boolean unregistered) {
+    }
+
+    /** Measure what a walk under a budget made Tessera do, and export the counters as a JMX bean. */
+    public static RuntimeMetrics runtimeMetrics(Path dir) throws Exception {
+        URI base = URI.createFileURI(dir.toString());
+        DefaultPartitionManager builder = new DefaultPartitionManager(base);
+        register(builder);
+        String modelId = builder.partition(monolith(builder, base, "library.xmi", 6, 4)).id();
+        builder.save();
+        DefaultPartitionManager manager = new DefaultPartitionManager(base);
+        register(manager);
+        DefaultEvictionManager eviction = new DefaultEvictionManager();
+        eviction.setResidentBudget(2);
+        manager.installEviction(eviction);
+        EObject root = manager.attachModel(modelId).root();
+        MBeanServer server = ManagementFactory.getPlatformMBeanServer();
+        ObjectName name;
+        long beanLoads;
+        PartitioningMetrics walked;
+        // snippet:start metrics
+        try (JmxMetrics.Registration jmx = JmxMetrics.register(manager::metrics, "library")) {
+            // monitoring now reads com.humanfactor.emf.partitioning:type=PartitionManager,name="library"
+            name = jmx.name(); // snippet:hide
+            PartitioningMetrics before = manager.metrics(); // counters only: cheap enough to poll
+            try (PartitionWalk walk = manager.walk(root)) {
+                walk.forEachRemaining(object -> { });
+            }
+            PartitioningMetrics during = manager.metrics().minus(before); // what the walk made Tessera do
+            walked = during; // snippet:hide
+            beanLoads = (Long) server.getAttribute(name, "Loads"); // snippet:hide
+        }
+        // snippet:end metrics
+        return new RuntimeMetrics(walked.loads(), walked.meanObjectsPerLoad(), walked.evictions(), beanLoads,
+                !server.isRegistered(name));
     }
 
     // --- §1.5 Holds: references kept across evictions ---------------------------------------------

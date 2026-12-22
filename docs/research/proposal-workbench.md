@@ -118,6 +118,11 @@ without loading anything:
 They are exported as Java Management Extensions (JMX) beans, so an operator's monitoring reads them without a
 dependency in Tessera. Phase 1 does not include them; phase 2 needs them.
 
+Built for 2.7.0, as `DefaultPartitionManager.metrics()` (a `PartitioningMetrics` record of counters, separate from
+`statistics()` so polling it lists no partitions) and `JmxMetrics.register`, an opt-in bean. Objects a load's caller
+then touched are not counted: knowing them needs a hook on every access, which the trace hook (5.3) would provide.
+The bench reports loads, objects per load, mean load time, evictions and sidecar shard reads for each cell.
+
 ### 5.3 Later
 
 A trace hook (phase 2): a listener on the access strategy that records which objects an operation touched, by ID,
@@ -224,7 +229,8 @@ partitions a model each candidate way into its own store and replays a trace in 
 the research runner, reporting p50 and p95 latency, heap, save time and bytes, with confidence intervals; the
 synthetic twin generator (begun: `workbench twin`, from the metamodel and a real model, in memory) and workload
 templates (section 6). Begun: `workbench bench`, with generic workloads (open, read, follow, update, walk) in
-forked JVMs, which gives the same choice between candidates on a twin as on its original. Done when the bench
+forked JVMs, which gives the same choice between candidates on a twin as on its original; and the run-time metrics
+with their JMX bean (5.2), which the bench reports for each cell. Done when the bench
 reproduces the study's partition-size result on the library model, from a twin as well as from the original.
 
 #### Phase 2's done-criterion, written before the runs (2026-12-15)

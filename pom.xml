@@ -364,7 +364,7 @@
         manifest it generates. Exported: the framework packages the Javadoc groups as
         "Partitioning framework", and the helpers for EMF.Edit applications (edit, jface, testkit).
         Those use EMF.Edit and JFace, optional dependencies, so their packages are optional imports:
-        the bundle resolves without them. Not exported but still in the jar: internal.* (ADR 0015's
+        the bundle resolves without them. So are the JMX packages, used only by JmxMetrics. Not exported but still in the jar: internal.* (ADR 0015's
         bookkeeping model) and the examples, demo, benchmark and workload packages.
       -->
       <plugin>
@@ -407,6 +407,8 @@ Export-Package: \
 Import-Package: \
   org.eclipse.emf.edit.*;resolution:=optional,\
   org.eclipse.jface.*;resolution:=optional,\
+  java.lang.management;resolution:=optional,\
+  javax.management;resolution:=optional,\
   *
 -includepackage: com.humanfactor.emf.partitioning.*
 -noextraheaders: true

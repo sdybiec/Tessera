@@ -51,7 +51,9 @@ import com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager;
 import com.humanfactor.emf.partitioning.eviction.EvictionManager;
 import com.humanfactor.emf.partitioning.validation.ResolvingDiagnostician;
 import com.humanfactor.emf.partitioning.maintenance.DefaultMaintenanceCore;
+import com.humanfactor.emf.partitioning.observability.JmxMetrics;
 import com.humanfactor.emf.partitioning.observability.PartitionStat;
+import com.humanfactor.emf.partitioning.observability.PartitioningMetrics;
 import com.humanfactor.emf.partitioning.observability.PartitioningStatistics;
 import com.humanfactor.emf.partitioning.store.PartitionStore;
 import com.humanfactor.emf.partitioning.store.PartitionStoreUriHandler;
@@ -157,6 +159,13 @@ public final class DefaultPartitionManager implements PartitionManager {
     private final LongAdder statCreated = new LongAdder();
     final LongAdder statDeleted = new LongAdder();
     final Map<String, LongAdder> statAccess = new ConcurrentHashMap<>();
+    private final LongAdder statLoads = new LongAdder();
+    private final LongAdder statLoadReadNanos = new LongAdder();
+    private final LongAdder statLoadRegisterNanos = new LongAdder();
+    private final LongAdder statObjectsLoaded = new LongAdder();
+    private final LongAdder statEvictions = new LongAdder();
+    /** The store the three sidecars share, which counts their shard reads. */
+    private final SidecarStore sidecars;
 
     /** Uses the plain-EMF access strategy (spec §11) and the default partition layout (§9.1). */
     public DefaultPartitionManager(URI baseUri) {
@@ -263,7 +272,7 @@ public final class DefaultPartitionManager implements PartitionManager {
         // store backs the model (filesystem or an installed object store, §13.3); lazy loading
         // tolerates the store handler being registered after construction.
         // One store for the three, so one marker of their format (ADR 0017, step 2).
-        SidecarStore sidecars = SidecarStore.fromSwitch(resourceSet.getURIConverter(), baseUri);
+        this.sidecars = SidecarStore.fromSwitch(resourceSet.getURIConverter(), baseUri);
         // Before a journal can be committed, the marker that 2.0 to 2.3 refuse (ADR 0018).
         this.journal.beforeCommit(sidecars::requireJournal);
         this.referenceIndex = new ReverseReferenceIndex(sidecars);
@@ -1235,6 +1244,37 @@ public final class DefaultPartitionManager implements PartitionManager {
         return locked(this::snapshot);
     }
 
+    /**
+     * The run-time counters (loads and their time, objects loaded, boundary crossings, evictions, saves, sidecar
+     * shard reads and hits, sidecar memory): cheap enough to poll, and what {@link JmxMetrics} exports. Unlike
+     * {@link #statistics()} it lists no partitions and reads no file sizes.
+     *
+     * @since 2.7.0
+     */
+    public PartitioningMetrics metrics() {
+        return locked(() -> {
+            int count = 0;
+            int resident = 0;
+            for (DefaultPartition partition : bookkeeping.all()) {
+                count++;
+                if (partition.isLoaded()) {
+                    resident++;
+                }
+            }
+            return new PartitioningMetrics(count, resident, statLoads.sum(), statLoadReadNanos.sum(),
+                    statLoadRegisterNanos.sum(), statObjectsLoaded.sum(), statResolves.sum(),
+                    statResolveMisses.sum(), statEvictions.sum(), statSaves.sum(), sidecars.shardReads(),
+                    sidecars.shardHits(), SidecarBudget.held(catalog, referenceIndex, locationIndex));
+        });
+    }
+
+    /** A partition load that succeeded: {@code readNanos} reading it, {@code registerNanos} registering it. */
+    void recordLoad(long readNanos, long registerNanos) {
+        statLoads.increment();
+        statLoadReadNanos.add(readNanos);
+        statLoadRegisterNanos.add(registerNanos);
+    }
+
     private PartitioningStatistics snapshot() {
         List<PartitionStat> rows = new ArrayList<>();
         int resident = 0;
@@ -1790,7 +1830,9 @@ public final class DefaultPartitionManager implements PartitionManager {
             if (loaded != null) {
                 // What the stored copy just read holds is where those objects are stored: the index learns it here as
                 // well as at the save, so this session's copy matches what it has read and written (lever 2).
-                locationIndex.setPartitionObjects(loaded.id(), LocationIndex.objectIdsOf(resource));
+                Set<String> objects = LocationIndex.objectIdsOf(resource);
+                statObjectsLoaded.add(objects.size());
+                locationIndex.setPartitionObjects(loaded.id(), objects);
                 recordNestedPartitions(resource, loaded);
                 admit(loaded, containingPartitionOf(loaded)); // bound resident memory on every load (§7.3)
             }
@@ -1851,6 +1893,7 @@ public final class DefaultPartitionManager implements PartitionManager {
 
     /** What an eviction pass evicted, as the installed eviction manager tells it, with eviction suspended. */
     private void tellEvicted(List<Partition> partitions) {
+        statEvictions.add(partitions.size());
         for (PartitionLifecycleListener listener : lifecycleListeners) {
             listener.evicted(partitions);
         }
