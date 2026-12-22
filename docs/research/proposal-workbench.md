@@ -128,6 +128,10 @@ The bench reports loads, objects per load, mean load time, evictions and sidecar
 A trace hook (phase 2): a listener on the access strategy that records which objects an operation touched, by ID,
 without holding them. A read-only walk over a stored model (phase 3), for profiling models larger than the heap.
 
+The read-only walk is built for 2.7.0, ahead of the rest of phase 3: `workbench profile <store>` profiles a stored
+model with two passes of Tessera's evicting walk under a budget, holding each object's ID and partitions rather than
+the objects, and gives the same profile as the model held in memory.
+
 The trace hook is built for 2.7.0, on the manager rather than the access strategy: `addAccessListener` tells of each
 lookup across a partition boundary (a proxy resolved as the application navigates, or `resolve`), which is what a
 partitioning makes cost differently. Reads inside a loaded partition are field reads that EMF does not report, so the

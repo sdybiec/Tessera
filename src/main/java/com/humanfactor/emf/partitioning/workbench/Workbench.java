@@ -64,9 +64,9 @@ public final class Workbench {
 
     static final String USAGE = """
             usage: workbench inspect <store-directory> [--html <file>]
-                   workbench profile <model.xmi> <metamodel.ecore> [--fragment Class.reference]...
+                   workbench profile <model.xmi | store-directory> <metamodel.ecore> [--fragment Class.reference]...
                                      [--candidate name=Class.ref,Class.ref]... [--fine n] [--coarse n]
-                                     [--html <file>]
+                                     [--html <file>] [--model id] [--budget n]
                    workbench twin <model.xmi> <metamodel.ecore> --out <twin.xmi> [--scale x] [--seed n]
                                   [--fragment Class.reference]... [--candidate name=Class.ref,Class.ref]...
                    workbench bench <model.xmi> <metamodel.ecore> --work <dir> [--fragment Class.reference]...
@@ -159,9 +159,13 @@ public final class Workbench {
         Path html = null;
         int fine = StructureProfiler.DEFAULT_FINE;
         int coarse = StructureProfiler.DEFAULT_COARSE;
+        String modelId = null;
+        int budget = 64;
         for (int i = 0; i < args.size(); i++) {
             String arg = args.get(i);
             switch (arg) {
+                case "--model" -> modelId = value(args, ++i, arg);
+                case "--budget" -> budget = number(value(args, ++i, arg), arg);
                 case "--fragment" -> fragments.add(value(args, ++i, arg));
                 case "--candidate" -> candidate(value(args, ++i, arg), candidates);
                 case "--fine" -> fine = number(value(args, ++i, arg), arg);
@@ -182,18 +186,47 @@ public final class Workbench {
         if (candidates.isEmpty()) {
             throw new UsageException("profile needs --fragment or --candidate");
         }
-        ResourceSet resources = resourceSet();
-        List<EPackage> packages = registerMetamodel(resources, positional.get(1));
-        Resource model = resources.getResource(fileUri(positional.get(0)), true);
         StructureProfiler profiler = new StructureProfiler(fine, coarse);
         List<StructureProfiler.Profile> profiles = new ArrayList<>();
-        for (Map.Entry<String, List<String>> candidate : candidates.entrySet()) {
-            Set<EReference> references = new LinkedHashSet<>();
-            for (String label : candidate.getValue()) {
-                references.add(reference(packages, label.trim()));
+        Path input = Path.of(positional.get(0));
+        if (Files.isDirectory(input)) { // a store: walked, so the model need not fit in the heap
+            if (budget < 1) {
+                throw new UsageException("--budget must be at least 1");
             }
-            List<EObject> roots = List.copyOf(model.getContents());
-            profiles.add(profiler.profile(candidate.getKey(), roots, references));
+            Path store = input.toAbsolutePath();
+            String id = modelOf(store, modelId);
+            DefaultPartitionManager manager = new DefaultPartitionManager(URI.createFileURI(store.toString()));
+            manager.resourceSet().getResourceFactoryRegistry().getExtensionToFactoryMap()
+                    .put("ecore", new EcoreResourceFactoryImpl());
+            List<EPackage> packages = registerMetamodel(manager.resourceSet(), positional.get(1));
+            com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager eviction =
+                    new com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager();
+            eviction.setResidentBudget(budget);
+            manager.installEviction(eviction);
+            Map<String, Set<EReference>> resolved = new LinkedHashMap<>();
+            for (Map.Entry<String, List<String>> candidate : candidates.entrySet()) {
+                Set<EReference> references = new LinkedHashSet<>();
+                for (String label : candidate.getValue()) {
+                    references.add(reference(packages, label.trim()));
+                }
+                resolved.put(candidate.getKey(), references);
+            }
+            profiles.addAll(profiler.profile(manager, manager.attachModel(id).root(), resolved));
+        } else {
+            if (modelId != null) {
+                throw new UsageException("--model chooses a model in a store; this is a file");
+            }
+            ResourceSet resources = resourceSet();
+            List<EPackage> packages = registerMetamodel(resources, positional.get(1));
+            Resource model = resources.getResource(fileUri(positional.get(0)), true);
+            for (Map.Entry<String, List<String>> candidate : candidates.entrySet()) {
+                Set<EReference> references = new LinkedHashSet<>();
+                for (String label : candidate.getValue()) {
+                    references.add(reference(packages, label.trim()));
+                }
+                List<EObject> roots = List.copyOf(model.getContents());
+                profiles.add(profiler.profile(candidate.getKey(), roots, references));
+            }
         }
         out.print(WorkbenchReport.text(profiles));
         if (html != null) {
@@ -292,19 +325,7 @@ public final class Workbench {
         if (!Files.isDirectory(store)) {
             throw new UsageException("not a directory: " + store);
         }
-        List<StoreInspection.ModelInfo> models = StoreInspection.inspect(store).models();
-        if (modelId == null) {
-            if (models.size() != 1) {
-                throw new UsageException("the store holds " + models.size() + " models; choose one with --model: "
-                        + models.stream().map(StoreInspection.ModelInfo::id).toList());
-            }
-            modelId = models.get(0).id();
-        } else {
-            String asked = modelId;
-            if (models.stream().noneMatch(m -> m.id().equals(asked))) {
-                throw new UsageException("the store has no model " + asked);
-            }
-        }
+        modelId = modelOf(store, modelId);
         DefaultPartitionManager manager = new DefaultPartitionManager(URI.createFileURI(store.toString()));
         manager.resourceSet().getResourceFactoryRegistry().getExtensionToFactoryMap()
                 .put("ecore", new EcoreResourceFactoryImpl());
@@ -320,6 +341,22 @@ public final class Workbench {
         }
         out.println("wrote " + target + ": model " + modelId + ", " + objects + " objects");
         return 0;
+    }
+
+    /** The model {@code asked} for in the store, or its only model if none was. */
+    private static String modelOf(Path store, String asked) throws IOException {
+        List<StoreInspection.ModelInfo> models = StoreInspection.inspect(store).models();
+        if (asked == null) {
+            if (models.size() != 1) {
+                throw new UsageException("the store holds " + models.size() + " models; choose one with --model: "
+                        + models.stream().map(StoreInspection.ModelInfo::id).toList());
+            }
+            return models.get(0).id();
+        }
+        if (models.stream().noneMatch(m -> m.id().equals(asked))) {
+            throw new UsageException("the store has no model " + asked);
+        }
+        return asked;
     }
 
     private static int bench(List<String> args, PrintStream out) throws IOException {
