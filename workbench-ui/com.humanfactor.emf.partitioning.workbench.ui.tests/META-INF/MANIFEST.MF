@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Tessera Workbench views tests
+Bundle-SymbolicName: com.humanfactor.emf.partitioning.workbench.ui.tests
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: com.humanfactor.emf.partitioning.workbench.ui.tests
+Require-Bundle: com.humanfactor.emf.partitioning.workbench.ui,
+ com.humanfactor.emf.partitioning,
+ org.eclipse.core.runtime,
+ org.eclipse.emf.ecore,
+ org.eclipse.emf.ecore.xmi,
+ org.eclipse.ui
+Import-Package: org.junit;version="[4.13,5)"

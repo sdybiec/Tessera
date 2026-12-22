@@ -45,6 +45,7 @@ class BundleManifestTest {
             assertTrue(exports.containsKey(name), name + " in " + exports.keySet());
         }
         assertTrue(exports.containsKey("com.humanfactor.emf.partitioning.core"));
+        assertTrue(exports.containsKey("com.humanfactor.emf.partitioning.workbench"), "for the Workbench's views");
         assertFalse(exports.keySet().stream().anyMatch(p -> p.contains(".internal")), "internal stays private");
     }
 

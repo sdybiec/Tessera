@@ -471,12 +471,19 @@ the study's ranking, but not its ratios, because Tessera's persist at s = 10 is 
 far faster than the study measured (13.2 against 85.0 s, after the bookkeeping fix). The runner's ratios against
 the study's show the same.
 
+**Phase 4: in the IDE** (begun). Eclipse views over the same engine, as plug-ins in `workbench-ui`, for Eclipse
+2026-09. First, the Tessera Store view: the inspection of a store directory, as a summary, a table of partitions and
+the findings, with the HTML report one click away. Next: the profile, bench and simulator results as views.
+
 ## 8. Open questions
 
-1. **Where the workbench lives after phase 1:** a module of this repository, or a repository of its own.
+1. **Where the workbench lives after phase 1:** a module of this repository, or a repository of its own. Decided for
+   phase 4: its Eclipse views are plug-ins in this repository (`workbench-ui`), built with Tycho, beside the editor
+   sample; the engine stays a package of the core jar, which exports it from 2.7.0.
 2. **Versioning:** released with Tessera, or on its own schedule against the inspection API.
 3. **Whether it may change a store** in a later phase (repartitioning, migration), and under what safeguards.
-4. **Which Eclipse release** phase 4 targets.
+4. **Which Eclipse release** phase 4 targets. Decided: 2026-09, the editor sample's, so one target platform serves
+   both.
 5. **How a user supplies valid domain objects** to the generator when their constraints go beyond the metamodel's
    structure: repair, a factory hook, or both (section 6.4).
 
