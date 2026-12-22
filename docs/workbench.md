@@ -31,13 +31,22 @@ can gate a script.
 
 ## Profile a model before partitioning it
 
-`profile` loads a monolithic model and its metamodel, and reports how the model would split under each candidate
-set of fragmenting containment references. It doesn't partition anything.
+`profile` reads a model and its metamodel, and reports how the model would split under each candidate set of
+fragmenting containment references. It doesn't partition anything or change a store.
 
 ```text
-workbench profile <model.xmi> <metamodel.ecore> [--fragment Class.reference]...
+workbench profile <model.xmi | store-directory> <metamodel.ecore> [--fragment Class.reference]...
                   [--candidate name=Class.ref,Class.ref]... [--fine n] [--coarse n] [--html <file>]
+                  [--model id] [--budget n]
 ```
+
+From 2.7.0, `profile` also takes a store directory, to profile a model already partitioned, how it is stored or how
+another candidate would split it, without loading it whole. It walks the model twice with Tessera's evicting walk,
+keeping at most `--budget` partitions loaded (default 64): once to find which partition each candidate puts each
+object in, once to count the cross-references that cross them. It holds each object's ID and its partitions, not
+the objects: an estimated 150 bytes or so an object, more for long IDs, so it profiles models larger than the heap.
+`--model` chooses the model when the store holds several. On the same model it reports what profiling the file
+reports.
 
 - `--fragment` options together form one candidate, named `given`.
 - Each `--candidate` names another, so one run compares several.

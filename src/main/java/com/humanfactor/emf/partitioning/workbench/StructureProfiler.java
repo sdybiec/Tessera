@@ -5,6 +5,7 @@ package com.humanfactor.emf.partitioning.workbench;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,10 @@ import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
+import com.humanfactor.emf.partitioning.core.DefaultPartitionManager;
+import com.humanfactor.emf.partitioning.core.PartitionWalk;
 
 /**
  * Profiles how a model would partition under a candidate set of fragmenting containment references, without
@@ -118,6 +123,96 @@ public final class StructureProfiler {
         int[] counts = sizes.stream().mapToInt(s -> s[0]).sorted().toArray();
         return new Profile(name, fragmenting.stream().map(StructureProfiler::label).sorted().toList(), counts,
                 references, crossing, outside, fine, coarse);
+    }
+
+    /**
+     * Profiles each candidate on a stored model, which need not fit in the heap: two walks with the manager's evicting
+     * walk ({@link DefaultPartitionManager#walk}), the first to find which partition each candidate puts each object
+     * in, the second to count the cross-references that cross them. It holds each object's ID and its partition under
+     * each candidate, not the objects; install an eviction manager with a budget on {@code manager} to bound the
+     * partitions loaded at once.
+     *
+     * @param manager    the manager the model is attached to
+     * @param root       the model's root
+     * @param candidates each candidate's name and fragmenting references, containment references all
+     * @return a profile for each candidate, in the candidates' order
+     * @since 2.7.0
+     */
+    public List<Profile> profile(DefaultPartitionManager manager, EObject root,
+            Map<String, Set<EReference>> candidates) {
+        List<String> names = new ArrayList<>(candidates.keySet());
+        List<Set<EReference>> fragmenting = new ArrayList<>();
+        for (String name : names) {
+            Set<EReference> references = candidates.get(name);
+            for (EReference reference : references) {
+                if (!reference.isContainment()) {
+                    throw new IllegalArgumentException(label(reference) + " is not a containment reference");
+                }
+            }
+            fragmenting.add(references);
+        }
+        int k = names.size();
+        Map<String, int[]> partitionOf = new HashMap<>();
+        List<List<int[]>> sizes = new ArrayList<>();
+        int[] rootPartitions = new int[k];
+        for (int c = 0; c < k; c++) {
+            sizes.add(new ArrayList<>());
+            rootPartitions[c] = start(sizes.get(c));
+            sizes.get(c).get(rootPartitions[c])[0]++;
+        }
+        partitionOf.put(id(root), rootPartitions);
+        try (PartitionWalk walk = manager.walk(root)) {
+            while (walk.hasNext()) {
+                EObject object = walk.next();
+                int[] parent = partitionOf.get(id(object.eContainer()));
+                int[] partitions = new int[k];
+                for (int c = 0; c < k; c++) {
+                    partitions[c] = fragmenting.get(c).contains(object.eContainmentFeature())
+                            ? start(sizes.get(c)) : parent[c];
+                    sizes.get(c).get(partitions[c])[0]++;
+                }
+                partitionOf.put(id(object), partitions);
+            }
+        }
+        long references = 0;
+        long[] crossing = new long[k];
+        long outside = 0;
+        try (PartitionWalk walk = manager.walk(root)) {
+            EObject object = root;
+            while (object != null) {
+                int[] source = partitionOf.get(id(object));
+                for (EReference reference : object.eClass().getEAllReferences()) {
+                    if (!isCrossReference(reference) || !object.eIsSet(reference)) {
+                        continue;
+                    }
+                    for (EObject target : targets(object, reference)) {
+                        references++;
+                        int[] to = partitionOf.get(id(target));
+                        if (to == null) {
+                            outside++;
+                        }
+                        for (int c = 0; c < k; c++) {
+                            if (to == null || to[c] != source[c]) {
+                                crossing[c]++;
+                            }
+                        }
+                    }
+                }
+                object = walk.hasNext() ? walk.next() : null;
+            }
+        }
+        List<Profile> profiles = new ArrayList<>();
+        for (int c = 0; c < k; c++) {
+            int[] counts = sizes.get(c).stream().mapToInt(s -> s[0]).sorted().toArray();
+            profiles.add(new Profile(names.get(c), fragmenting.get(c).stream().map(StructureProfiler::label).sorted()
+                    .toList(), counts, references, crossing[c], outside, fine, coarse));
+        }
+        return profiles;
+    }
+
+    /** An object's ID: its URI's fragment, which a proxy keeps too. */
+    private static String id(EObject object) {
+        return EcoreUtil.getURI(object).fragment();
     }
 
     private static int start(List<int[]> sizes) {
