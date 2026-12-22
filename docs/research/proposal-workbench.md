@@ -130,7 +130,9 @@ without holding them. A read-only walk over a stored model (phase 3), for profil
 
 The read-only walk is built for 2.7.0, ahead of the rest of phase 3: `workbench profile <store>` profiles a stored
 model with two passes of Tessera's evicting walk under a budget, holding each object's ID and partitions rather than
-the objects, and gives the same profile as the model held in memory.
+the objects, and gives the same profile as the model held in memory. Fitting a mix to a recorded trace is built too:
+`workbench fit` takes the share of lookups and saves and the Zipf skew of lookups over partitions, the parameters a
+trace shows; the calibrated simulator is the part of phase 3 not yet begun.
 
 The trace hook is built for 2.7.0, on the manager rather than the access strategy: `addAccessListener` tells of each
 lookup across a partition boundary (a proxy resolved as the application navigates, or `resolve`), which is what a

@@ -76,6 +76,7 @@ public final class Workbench {
                                    [--seed n] [--csv file] [--trace file]
                                    [--mix preset|op=weight,... [--zipf s] [--session n] [--operations n]]
                    workbench export <store-directory> <metamodel.ecore> --out <model.xmi> [--model id]
+                   workbench fit <trace> <store-directory> <metamodel.ecore> [--model id] [--budget n]
             """;
 
     private Workbench() {
@@ -110,6 +111,7 @@ public final class Workbench {
                 case "twin" -> twin(rest(args), out);
                 case "bench" -> bench(rest(args), out);
                 case "export" -> export(rest(args), out);
+                case "fit" -> fit(rest(args), out);
                 default -> throw new UsageException("unknown command: " + args[0]);
             };
         } catch (UsageException e) {
@@ -340,6 +342,59 @@ public final class Workbench {
             objects++;
         }
         out.println("wrote " + target + ": model " + modelId + ", " + objects + " objects");
+        return 0;
+    }
+
+    /** Fits a workload mix to a trace recorded on a store, and prints the bench options that run it. */
+    private static int fit(List<String> args, PrintStream out) throws IOException {
+        List<String> positional = new ArrayList<>();
+        String modelId = null;
+        int budget = 64;
+        for (int i = 0; i < args.size(); i++) {
+            String arg = args.get(i);
+            switch (arg) {
+                case "--model" -> modelId = value(args, ++i, arg);
+                case "--budget" -> budget = number(value(args, ++i, arg), arg);
+                default -> {
+                    if (arg.startsWith("--")) {
+                        throw new UsageException("unknown option for fit: " + arg);
+                    }
+                    positional.add(arg);
+                }
+            }
+        }
+        if (positional.size() != 3) {
+            throw new UsageException("fit needs a trace, the store it was recorded on, and the metamodel");
+        }
+        if (budget < 1) {
+            throw new UsageException("--budget must be at least 1");
+        }
+        Trace trace;
+        try {
+            trace = Trace.read(Path.of(positional.get(0)));
+        } catch (IOException e) {
+            throw new UsageException(e.getMessage());
+        }
+        Path store = Path.of(positional.get(1)).toAbsolutePath();
+        if (!Files.isDirectory(store)) {
+            throw new UsageException("not a directory: " + store);
+        }
+        String id = modelOf(store, modelId);
+        DefaultPartitionManager manager = new DefaultPartitionManager(URI.createFileURI(store.toString()));
+        manager.resourceSet().getResourceFactoryRegistry().getExtensionToFactoryMap()
+                .put("ecore", new EcoreResourceFactoryImpl());
+        registerMetamodel(manager.resourceSet(), positional.get(2));
+        com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager eviction =
+                new com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager();
+        eviction.setResidentBudget(budget);
+        manager.installEviction(eviction);
+        Map<String, String> partitionOf = TraceFit.partitionsOf(manager, manager.attachModel(id).root());
+        int partitions = (int) partitionOf.values().stream().distinct().count();
+        try {
+            out.print(TraceFit.fit(trace, partitionOf, partitions).text());
+        } catch (IllegalArgumentException e) {
+            throw new UsageException(e.getMessage());
+        }
         return 0;
     }
 
