@@ -213,7 +213,11 @@ copies data.
 ### 6.5 Where it fits the phases
 
 - **Phase 2:** the twin generator (option B, with A as its fallback), the workload templates and a parametric mix,
-  replay on the bench, and the profile extended to record per-reference distributions.
+  replay on the bench, and the profile extended to record per-reference distributions. Built for 2.7.0: the mix, with
+  skew, session length and four presets (`browse`, `edit`, `build`, `churn`). The presets stand in for the
+  templates: the study's own scenarios (cold reads, the update-save change kinds, build sessions, traversal and
+  fan-out) are not offered as presets, since the generic `read`, `update` and `walk` workloads already cover the
+  ones that apply to any model.
 - **Phase 3:** the calibrated simulator for what-if sweeps, and fitting a mix from recorded traces.
 - **Validation first:** generate twins of the study's library model and check that the bench reproduces the
   whitepaper's partition-size and eviction results before trusting it on other models.
@@ -237,8 +241,8 @@ the research runner, reporting p50 and p95 latency, heap, save time and bytes, w
 synthetic twin generator (begun: `workbench twin`, from the metamodel and a real model, in memory) and workload
 templates (section 6). Begun: `workbench bench`, with generic workloads (open, read, follow, update, walk) in
 forked JVMs, which gives the same choice between candidates on a twin as on its original; and the run-time metrics
-with their JMX bean (5.2), which the bench reports for each cell; and the trace recorder (5.3), whose traces the
-bench replays. Done when the bench
+with their JMX bean (5.2), which the bench reports for each cell; the trace recorder (5.3), whose traces the
+bench replays; and a parametric mix with presets (`--mix`, section 6.2). Done when the bench
 reproduces the study's partition-size result on the library model, from a twin as well as from the original.
 
 #### Phase 2's done-criterion, written before the runs (2026-12-15)
