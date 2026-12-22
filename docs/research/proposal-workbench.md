@@ -128,6 +128,13 @@ The bench reports loads, objects per load, mean load time, evictions and sidecar
 A trace hook (phase 2): a listener on the access strategy that records which objects an operation touched, by ID,
 without holding them. A read-only walk over a stored model (phase 3), for profiling models larger than the heap.
 
+The trace hook is built for 2.7.0, on the manager rather than the access strategy: `addAccessListener` tells of each
+lookup across a partition boundary (a proxy resolved as the application navigates, or `resolve`), which is what a
+partitioning makes cost differently. Reads inside a loaded partition are field reads that EMF does not report, so the
+hook cannot see them; that also leaves 5.2's objects touched per load uncounted. `TraceRecorder` writes the lookups,
+saves and eviction passes to a trace file, `workbench bench --trace` replays it on each candidate, and
+`workbench export` writes a stored model out with its IDs, so that a trace from the store replays on it.
+
 ## 6. Synthetic data and workloads
 
 A user deciding on settings rarely has a production-sized model and a production workload to hand, and running
@@ -230,7 +237,8 @@ the research runner, reporting p50 and p95 latency, heap, save time and bytes, w
 synthetic twin generator (begun: `workbench twin`, from the metamodel and a real model, in memory) and workload
 templates (section 6). Begun: `workbench bench`, with generic workloads (open, read, follow, update, walk) in
 forked JVMs, which gives the same choice between candidates on a twin as on its original; and the run-time metrics
-with their JMX bean (5.2), which the bench reports for each cell. Done when the bench
+with their JMX bean (5.2), which the bench reports for each cell; and the trace recorder (5.3), whose traces the
+bench replays. Done when the bench
 reproduces the study's partition-size result on the library model, from a twin as well as from the original.
 
 #### Phase 2's done-criterion, written before the runs (2026-12-15)

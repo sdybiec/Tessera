@@ -116,6 +116,10 @@ public final class DefaultPartitionManager implements PartitionManager {
     EvictionManager eviction;
     /** Told when partitions are evicted and reloaded (ADR 0019). */
     private final List<PartitionLifecycleListener> lifecycleListeners = new CopyOnWriteArrayList<>();
+    /** Told of each lookup across a partition boundary (PartitionAccessListener). */
+    private final List<PartitionAccessListener> accessListeners = new CopyOnWriteArrayList<>();
+    /** Per thread: inside {@link #resolve}, whose lookup is the application's whatever the stack shows. */
+    private final ThreadLocal<boolean[]> resolving = ThreadLocal.withInitial(() -> new boolean[1]);
     /** How the installed eviction manager tells this manager what a pass evicted: removed when it is replaced. */
     private final Consumer<List<Partition>> evictionForwarder = this::tellEvicted;
     /** Per thread: how deep partition loads are nested, and the reloads to tell when the outermost is done. */
@@ -234,8 +238,12 @@ public final class DefaultPartitionManager implements PartitionManager {
                     throw unreported;
                 }
                 try {
-                    return super.getEObject(uri == null || locationIndex == null ? uri : currentLocation(uri),
-                            loadOnDemand);
+                    URI current = uri == null || locationIndex == null ? uri : currentLocation(uri);
+                    if (!accessListeners.isEmpty() && current != null && current.hasFragment()
+                            && (resolving.get()[0] || calledByProxyResolution())) {
+                        accessListeners.forEach(listener -> listener.accessed(current));
+                    }
+                    return super.getEObject(current, loadOnDemand);
                 } catch (RuntimeException failed) {
                     // EMF's proxy resolution swallows this and gives back the proxy: a partition or a sidecar shard
                     // could not be read. Report it when the operation closes. Any other caller sees it now.
@@ -1193,7 +1201,17 @@ public final class DefaultPartitionManager implements PartitionManager {
                 statResolveMisses.increment(); // will trigger a load
             }
             statAccess.computeIfAbsent(targetId, k -> new LongAdder()).increment();
-            EObject resolved = resourceSet.getEObject(proxyUri, true);
+            boolean[] inResolve = resolving.get();
+            boolean outer = !inResolve[0];
+            inResolve[0] = true;
+            EObject resolved;
+            try {
+                resolved = resourceSet.getEObject(proxyUri, true);
+            } finally {
+                if (outer) {
+                    inResolve[0] = false;
+                }
+            }
             trackResident(bookkeeping.byId(targetId)); // update LRU for an already-resident hit
             enforceMemoryBudget();
             return resolved;
@@ -1889,6 +1907,25 @@ public final class DefaultPartitionManager implements PartitionManager {
      */
     public void removeLifecycleListener(PartitionLifecycleListener listener) {
         lifecycleListeners.remove(listener);
+    }
+
+    /**
+     * Tell {@code listener} of each lookup across a partition boundary, as the application navigates or calls
+     * {@link #resolve}.
+     *
+     * @since 2.7.0
+     */
+    public void addAccessListener(PartitionAccessListener listener) {
+        accessListeners.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    /**
+     * Stop telling {@code listener}.
+     *
+     * @since 2.7.0
+     */
+    public void removeAccessListener(PartitionAccessListener listener) {
+        accessListeners.remove(listener);
     }
 
     /** What an eviction pass evicted, as the installed eviction manager tells it, with eviction suspended. */
