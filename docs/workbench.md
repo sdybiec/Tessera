@@ -296,6 +296,27 @@ It also reports the run-time counters every other workload does: loads, objects 
 and sidecar shard reads. A replay goes as fast as it can, so it measures the cost of the lookups, not the
 application's own pacing.
 
+### Fit a mix to a trace
+
+A trace replays one session as it was. To run a workload like it for longer, or on a twin of another size, fit a
+mix to it. `fit` reads the trace and the store it was recorded on, and prints the mix. Its report looks like this
+(the numbers are illustrative):
+
+```text
+$ workbench fit orders.trace /path/to/store library.ecore
+Trace: 12,480 lookups, 96 saves
+Partitions: 4,210 in the store, 1,388 of them looked up
+Busiest tenth of partitions: 71.4% of lookups in the trace, 70.9% under the fitted skew
+Fitted mix: --mix read=992,save=8 --zipf 1.12 --session 1 --operations 12576
+```
+
+The fit takes what a trace shows: the share of lookups and saves, and how the lookups concentrate on partitions,
+as the Zipf skew that best matches the trace's share of lookups in its busiest 1, 2, 5, 10, 20 and 50% of
+partitions. It walks the stored model, under `--budget` partitions (default 64), to find each object's partition.
+What a trace cannot show stays out: lookups become reads, there are no updates, adds or deletes, and the session is
+1. Add them to the mix by hand if the application makes them, and compare the fitted mix's results with the trace's
+own replay before relying on it.
+
 ## From code
 
 Both are plain APIs:
