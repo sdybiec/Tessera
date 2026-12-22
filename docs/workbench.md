@@ -6,8 +6,8 @@ split under candidate fragmenting references, an inspection of what a store hold
 any size, and a bench that measures what different settings do to workloads on a model. The full plan is in the
 [workbench proposal](research/proposal-workbench.md).
 
-None of the commands writes to an existing store or changes a model; `twin` writes only the twin, and `bench`
-only the stores it makes under its work directory. Each prints text, and
+None of the commands writes to an existing store or changes a model; `twin` and `export` write only the file they
+are given, and `bench` only the stores it makes under its work directory. Each prints text, and
 `inspect` and `profile` take `--html` to also write one self-contained page, with no scripts or external files,
 that you can keep or share.
 
@@ -196,6 +196,54 @@ Read the numbers with care:
   generated code within a few percent of them.
 - `update` changes the candidate's store; each repeat picks the same objects with new values.
 
+## Record your application's workload and replay it
+
+From 2.7.0 the bench can replay what your application actually does, instead of its generic workloads. Record a
+trace while the application runs, against its store:
+
+```java
+try (TraceRecorder trace = TraceRecorder.start(manager, Path.of("orders.trace"))) {
+    ... // the application runs as usual
+}
+```
+
+The trace records each lookup across a partition boundary, each save and each eviction pass, with its time:
+
+- **A lookup** is EMF resolving a proxy as the application navigates into another partition, or a call to
+  `manager.resolve`. These are what each partitioning makes cost differently. Reads inside a partition already
+  loaded are plain field reads that EMF does not report, so they are not recorded.
+- **Objects are recorded by their IDs,** never by their values. The IDs are the store's, so a trace is as private as
+  they are.
+- **Changes are not recorded,** only the saves. The replay times the saves, which write nothing new.
+
+The recorder uses `DefaultPartitionManager.addAccessListener`, a hook any tool can use. With no listener installed it
+costs nothing; with one, each lookup also checks its caller's stack, so record a representative session rather than
+leave it on.
+
+To replay, the bench needs the model with the same object IDs as the store the trace was recorded on. `export`
+writes a stored model as one XMI file, every object keeping its ID:
+
+```bash
+workbench export /path/to/store library.ecore --out model.xmi
+workbench bench model.xmi library.ecore --work /tmp/bench --trace orders.trace \
+    --candidate branches=Library.branches --candidate shelves=Library.branches,Branch.shelves --budget-bytes 64m
+```
+
+`export` loads the whole model to write it, so it needs the heap for it; `--model` chooses one when the store holds
+several. With `--trace` and no `--workload`, the bench runs only `replay`. It replays each lookup, of the same object
+by its ID, in an operation of its own, and each save, and reports:
+
+| Metric | What it is |
+|---|---|
+| `lookup p50 ms`, `lookup p95 ms` | how long one lookup took, loading included |
+| `replay ms` | the whole trace, lookups and saves |
+| `lookups`, `lookups unmatched` | lookups replayed, and those of an ID the model does not have |
+| `saves`, `save ms total` | the saves replayed, and their time |
+
+It also reports the run-time counters every other workload does: loads, objects per load, mean load time, evictions
+and sidecar shard reads. A replay goes as fast as it can, so it measures the cost of the lookups, not the
+application's own pacing.
+
 ## From code
 
 Both are plain APIs:
@@ -208,11 +256,11 @@ String page = WorkbenchReport.html(List.of(profile));
 List<EObject> twin = new TwinGenerator(ModelStatistics.of(resource.getContents()), 10, 1).generate();
 ```
 
-`StoreInspection` is in `com.humanfactor.emf.partitioning.core`; the profiler, reports and command line are in
-`com.humanfactor.emf.partitioning.workbench`.
+`StoreInspection` is in `com.humanfactor.emf.partitioning.core`; the profiler, reports, command line, and the trace
+recorder and its `Trace` reader are in `com.humanfactor.emf.partitioning.workbench`.
 
 ## What's not here yet
 
-The bench runs generic workloads on local stores only, not S3, and has no recorder for your application's own
-workload yet. Recording and replaying a real workload, and the run-time metrics, are the rest of phase 2 of the
-[proposal](research/proposal-workbench.md).
+The bench runs on local stores only, not S3. Templates of the study's scenarios and a parametric operation mix, the
+rest of phase 2 of the [proposal](research/proposal-workbench.md), are not built yet; nor is fitting a mix to a
+recorded trace, which the proposal puts in phase 3.

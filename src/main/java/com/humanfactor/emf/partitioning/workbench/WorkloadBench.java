@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -79,12 +80,20 @@ public final class WorkloadBench {
     /** The workloads, in the order they are reported. */
     public static final List<String> WORKLOADS = List.of("open", "read", "follow", "update", "walk", "persist");
 
+    /**
+     * The workload that replays a recorded {@link Trace}: not among {@link #WORKLOADS}, the default set, since it
+     * needs a trace.
+     *
+     * @since 2.7.0
+     */
+    public static final String REPLAY = "replay";
+
     private static final String PREFIX = "BENCH ";
 
     /** What to run. */
     public record Settings(Map<String, Set<EReference>> candidates, List<Long> budgets, boolean budgetInBytes,
             List<String> workloads, int repeats, int reads, int warmup, int updates, int hot, Set<String> readClasses,
-            boolean navigate, String heap, long seed, boolean forked, Path csv) {
+            boolean navigate, String heap, long seed, boolean forked, Path csv, Path trace) {
 
         /** Checks the settings. */
         public Settings {
@@ -92,15 +101,28 @@ public final class WorkloadBench {
                 throw new IllegalArgumentException("at least one candidate is needed");
             }
             for (String w : workloads) {
-                if (!WORKLOADS.contains(w)) {
-                    throw new IllegalArgumentException("unknown workload " + w + "; known: " + WORKLOADS);
+                if (!WORKLOADS.contains(w) && !w.equals(REPLAY)) {
+                    throw new IllegalArgumentException("unknown workload " + w + "; known: " + WORKLOADS + " and "
+                            + REPLAY);
                 }
+            }
+            if (workloads.contains(REPLAY) != (trace != null)) {
+                throw new IllegalArgumentException(trace == null ? "the replay workload needs a trace"
+                        : "a trace is replayed by the replay workload; add it");
             }
             if (repeats < 1 || reads < 1 || warmup < 0 || updates < 1 || hot < 0) {
                 throw new IllegalArgumentException(
                         "repeats, reads and updates must be at least 1, warm-up and the hot set 0");
             }
             readClasses = Set.copyOf(readClasses);
+        }
+
+        /** As the full constructor, with no trace to replay. */
+        public Settings(Map<String, Set<EReference>> candidates, List<Long> budgets, boolean budgetInBytes,
+                List<String> workloads, int repeats, int reads, int warmup, int updates, int hot,
+                Set<String> readClasses, boolean navigate, String heap, long seed, boolean forked, Path csv) {
+            this(candidates, budgets, budgetInBytes, workloads, repeats, reads, warmup, updates, hot, readClasses,
+                    navigate, heap, seed, forked, csv, null);
         }
 
         /**
@@ -110,7 +132,7 @@ public final class WorkloadBench {
         public Settings(Map<String, Set<EReference>> candidates, List<Long> budgets, List<String> workloads,
                 int repeats, int reads, int warmup, int updates, String heap, long seed, boolean forked) {
             this(candidates, budgets, false, workloads, repeats, reads, warmup, updates, 0, Set.of(), false, heap,
-                    seed, forked, null);
+                    seed, forked, null, null);
         }
 
         /** A budget as reported: partitions kept loaded, KiB of partition files, or "none". */
@@ -182,7 +204,8 @@ public final class WorkloadBench {
                             Integer.toString(settings.updates()), Long.toString(settings.seed() + r),
                             Integer.toString(settings.hot()), Long.toString(settings.seed()),
                             settings.readClasses().isEmpty() ? "-" : String.join(",", settings.readClasses()),
-                            Integer.toString(r), settings.navigate() ? "navigation" : "uri"};
+                            Integer.toString(r), settings.navigate() ? "navigation" : "uri",
+                            settings.trace() == null ? "-" : settings.trace().toString()};
                         Map<String, Double> result = settings.forked() ? fork(args, settings.heap())
                                 : measure(args);
                         result.forEach((k, v) -> values.computeIfAbsent(k, x -> new ArrayList<>()).add(v));
@@ -280,12 +303,14 @@ public final class WorkloadBench {
         EObject copy = copier.copy(model);
         copier.copyReferences();
         target.getContents().add(copy); // an object's ID is set once it is in the resource, and stays with it there
-        if (model.eResource() instanceof org.eclipse.emf.ecore.xmi.XMLResource source
-                && target instanceof org.eclipse.emf.ecore.xmi.XMLResource copied) {
+        if (target instanceof org.eclipse.emf.ecore.xmi.XMLResource copied) {
             for (Map.Entry<EObject, EObject> entry : copier.entrySet()) {
-                String id = source.getID(entry.getKey());
-                if (id != null) {
-                    copied.setID(entry.getValue(), id);
+                // Each object's own resource: a model loaded from a partitioned store spans several.
+                if (entry.getKey().eResource() instanceof org.eclipse.emf.ecore.xmi.XMLResource source) {
+                    String id = source.getID(entry.getKey());
+                    if (id != null) {
+                        copied.setID(entry.getValue(), id);
+                    }
                 }
             }
         }
@@ -366,6 +391,7 @@ public final class WorkloadBench {
         Set<String> readClasses = args[12].equals("-") ? Set.of() : Set.of(args[12].split(","));
         int repeat = Integer.parseInt(args[13]);
         boolean navigate = args.length > 14 && args[14].equals("navigation");
+        Path trace = args.length > 15 && !args[15].equals("-") ? Path.of(args[15]) : null;
         Map<String, Double> out = new TreeMap<>();
         if (workload.equals("persist")) {
             return persist(store, metamodel, repeat);
@@ -445,6 +471,8 @@ public final class WorkloadBench {
             out.put("bytes written p50", written[(updates - 1) / 2]);
             explain(out, manager.metrics().minus(before));
             out.put("heap MiB", heapMiB());
+        } else if (workload.equals(REPLAY)) {
+            replay(manager, resources, store, Trace.read(trace), out);
         } else if (workload.equals("walk")) {
             PartitioningMetrics before = manager.metrics();
             long start = System.nanoTime();
@@ -682,6 +710,59 @@ public final class WorkloadBench {
 
     private static double ms(long nanos) {
         return nanos / 1e6;
+    }
+
+    /**
+     * Replays {@code trace}: each lookup it recorded, of the same object by its ID, timed one by one, each in an
+     * operation of its own as the application's navigation was; and each save. A lookup of an object the store does
+     * not have, by that ID, is counted and skipped.
+     */
+    private static void replay(DefaultPartitionManager manager, ResourceSet resources, Path store, Trace trace,
+            Map<String, Double> out) throws IOException {
+        Map<String, String> uris = new HashMap<>();
+        for (String line : Files.readAllLines(store.resolveSibling(store.getFileName() + ".objects"))) {
+            String uri = line.substring(0, line.indexOf('\t'));
+            uris.put(URI.createURI(uri).fragment(), uri);
+        }
+        PartitioningMetrics before = manager.metrics();
+        List<Double> lookups = new ArrayList<>();
+        long unmatched = 0;
+        long saves = 0;
+        double saveMs = 0;
+        long start = System.nanoTime();
+        for (Trace.Event event : trace.events()) {
+            if (event.kind() == Trace.ACCESS) {
+                String uri = uris.get(event.value());
+                if (uri == null) {
+                    unmatched++;
+                    continue;
+                }
+                long t = System.nanoTime();
+                try (DefaultEvictionManager.Operation operation = manager.operation()) {
+                    if (resources.getEObject(URI.createURI(uri), true) == null) {
+                        throw new IllegalStateException("not found: " + uri);
+                    }
+                }
+                lookups.add(ms(System.nanoTime() - t));
+            } else if (event.kind() == Trace.SAVE) {
+                long t = System.nanoTime();
+                manager.save();
+                saveMs += ms(System.nanoTime() - t);
+                saves++;
+            }
+        }
+        out.put("replay ms", ms(System.nanoTime() - start));
+        double[] sorted = lookups.stream().mapToDouble(Double::doubleValue).sorted().toArray();
+        if (sorted.length > 0) {
+            out.put("lookup p50 ms", sorted[(int) Math.ceil(0.50 * sorted.length) - 1]);
+            out.put("lookup p95 ms", sorted[(int) Math.ceil(0.95 * sorted.length) - 1]);
+        }
+        out.put("lookups", (double) sorted.length);
+        out.put("lookups unmatched", (double) unmatched);
+        out.put("saves", (double) saves);
+        out.put("save ms total", saveMs);
+        explain(out, manager.metrics().minus(before));
+        out.put("heap MiB", heapMiB());
     }
 
     /**

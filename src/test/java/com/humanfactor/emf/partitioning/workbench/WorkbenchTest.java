@@ -179,6 +179,12 @@ class WorkbenchTest {
         assertEquals(2, run("bench", "a.xmi", ecore.toString(), "--fragment", "Library.branches"));
         assertTrue(err().contains("bench needs --work"), err());
 
+        Path notATrace = tmp.resolve("not.trace");
+        Files.writeString(notATrace, "hello\n");
+        assertEquals(2, run("bench", "a.xmi", ecore.toString(), "--fragment", "Library.branches", "--work",
+                tmp.resolve("w").toString(), "--trace", notATrace.toString()));
+        assertTrue(err().contains("not a Tessera trace"), err());
+
         assertEquals(0, run("--help"));
     }
 }

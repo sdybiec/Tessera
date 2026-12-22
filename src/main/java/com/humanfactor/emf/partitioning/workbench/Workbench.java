@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 
+import com.humanfactor.emf.partitioning.core.DefaultPartitionManager;
 import com.humanfactor.emf.partitioning.core.StoreInspection;
 
 /**
@@ -72,7 +73,8 @@ public final class Workbench {
                                    [--candidate name=Class.ref,Class.ref]... [--budget n | --budget-bytes size]...
                                    [--workload name]... [--repeats n] [--reads n] [--warmup n] [--updates n]
                                    [--hot n] [--read-class Class]... [--read-by uri|navigation] [--heap size]
-                                   [--seed n] [--csv file]
+                                   [--seed n] [--csv file] [--trace file]
+                   workbench export <store-directory> <metamodel.ecore> --out <model.xmi> [--model id]
             """;
 
     private Workbench() {
@@ -106,6 +108,7 @@ public final class Workbench {
                 case "profile" -> profile(rest(args), out);
                 case "twin" -> twin(rest(args), out);
                 case "bench" -> bench(rest(args), out);
+                case "export" -> export(rest(args), out);
                 default -> throw new UsageException("unknown command: " + args[0]);
             };
         } catch (UsageException e) {
@@ -257,6 +260,67 @@ public final class Workbench {
         return 0;
     }
 
+    /**
+     * Writes a stored model out as one XMI file, every object keeping the ID it has in the store, so that the model
+     * can be profiled and benched, and a trace recorded on the store replayed on it.
+     */
+    private static int export(List<String> args, PrintStream out) throws IOException {
+        List<String> positional = new ArrayList<>();
+        Path target = null;
+        String modelId = null;
+        for (int i = 0; i < args.size(); i++) {
+            String arg = args.get(i);
+            switch (arg) {
+                case "--out" -> target = Path.of(value(args, ++i, arg));
+                case "--model" -> modelId = value(args, ++i, arg);
+                default -> {
+                    if (arg.startsWith("--")) {
+                        throw new UsageException("unknown option for export: " + arg);
+                    }
+                    positional.add(arg);
+                }
+            }
+        }
+        if (positional.size() != 2) {
+            throw new UsageException("export needs a store directory and its metamodel");
+        }
+        if (target == null) {
+            throw new UsageException("export needs --out <model.xmi>");
+        }
+        Path store = Path.of(positional.get(0)).toAbsolutePath();
+        if (!Files.isDirectory(store)) {
+            throw new UsageException("not a directory: " + store);
+        }
+        List<StoreInspection.ModelInfo> models = StoreInspection.inspect(store).models();
+        if (modelId == null) {
+            if (models.size() != 1) {
+                throw new UsageException("the store holds " + models.size() + " models; choose one with --model: "
+                        + models.stream().map(StoreInspection.ModelInfo::id).toList());
+            }
+            modelId = models.get(0).id();
+        } else {
+            String asked = modelId;
+            if (models.stream().noneMatch(m -> m.id().equals(asked))) {
+                throw new UsageException("the store has no model " + asked);
+            }
+        }
+        DefaultPartitionManager manager = new DefaultPartitionManager(URI.createFileURI(store.toString()));
+        manager.resourceSet().getResourceFactoryRegistry().getExtensionToFactoryMap()
+                .put("ecore", new EcoreResourceFactoryImpl());
+        registerMetamodel(manager.resourceSet(), positional.get(1));
+        EObject root = manager.attachModel(modelId).root();
+        ResourceSet plain = resourceSet();
+        Resource whole = plain.createResource(URI.createFileURI(target.toAbsolutePath().toString()));
+        WorkloadBench.copyWithIds(root, whole); // loads every partition: the whole model is held to write it
+        whole.save(Map.of());
+        long objects = 0;
+        for (var all = whole.getAllContents(); all.hasNext(); all.next()) {
+            objects++;
+        }
+        out.println("wrote " + target + ": model " + modelId + ", " + objects + " objects");
+        return 0;
+    }
+
     private static int bench(List<String> args, PrintStream out) throws IOException {
         List<String> positional = new ArrayList<>();
         Map<String, List<String>> candidates = new LinkedHashMap<>();
@@ -268,6 +332,7 @@ public final class Workbench {
         int hot = 0;
         boolean navigate = false;
         Path csv = null;
+        Path trace = null;
         Path work = null;
         int repeats = 3;
         int reads = 200;
@@ -293,6 +358,7 @@ public final class Workbench {
                     navigate = by.equals("navigation");
                 }
                 case "--csv" -> csv = Path.of(value(args, ++i, arg));
+                case "--trace" -> trace = Path.of(value(args, ++i, arg));
                 case "--workload" -> workloads.add(value(args, ++i, arg));
                 case "--repeats" -> repeats = number(value(args, ++i, arg), arg);
                 case "--reads" -> reads = number(value(args, ++i, arg), arg);
@@ -324,6 +390,15 @@ public final class Workbench {
         if (!heap.matches("[0-9]+[kKmMgG]?")) {
             throw new UsageException("--heap takes a size such as 512m or 2g, got " + heap);
         }
+        if (trace != null) {
+            try {
+                Trace recorded = Trace.read(trace);
+                System.err.println("  trace: " + recorded.accesses() + " lookups of " + recorded.distinctObjects()
+                        + " objects, " + recorded.saves() + " saves");
+            } catch (IOException e) {
+                throw new UsageException(e.getMessage());
+            }
+        }
         ResourceSet resources = resourceSet();
         List<EPackage> packages = registerMetamodel(resources, positional.get(1));
         Resource model = resources.getResource(fileUri(positional.get(0)), true);
@@ -343,9 +418,10 @@ public final class Workbench {
             boolean inBytes = !byteBudgets.isEmpty();
             List<Long> chosen = inBytes ? byteBudgets : budgets.isEmpty() ? List.of(0L) : budgets;
             settings = new WorkloadBench.Settings(resolved, chosen, inBytes,
-                    workloads.isEmpty() ? WorkloadBench.WORKLOADS : workloads, repeats, reads, warmup, updates, hot,
-                    new LinkedHashSet<>(readClasses), navigate, heap, seed, true,
-                    csv == null ? null : csv.toAbsolutePath());
+                    !workloads.isEmpty() ? workloads
+                            : trace != null ? List.of(WorkloadBench.REPLAY) : WorkloadBench.WORKLOADS,
+                    repeats, reads, warmup, updates, hot, new LinkedHashSet<>(readClasses), navigate, heap, seed, true,
+                    csv == null ? null : csv.toAbsolutePath(), trace == null ? null : trace.toAbsolutePath());
         } catch (IllegalArgumentException e) {
             throw new UsageException(e.getMessage());
         }
