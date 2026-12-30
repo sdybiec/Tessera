@@ -91,6 +91,12 @@ From then on, work through `manager.resourceSet()`: navigate with ordinary gette
 - **Generated metamodels must be fragmentable.** A generated model needs `containmentProxies="true"`
   in its genmodel on the containment you fragment, or partitioning fails fast (see the
   [tutorial](tutorial.md) §0).
+- **Feature maps** (groups and mixed content of an XML Schema, `EFeatureMapEntry`) can hold text, links and contained
+  objects. An object that a feature map contains can't be a partition of its own, because EMF doesn't give it its
+  container again when it loads it from another file: `setStrategy` and `promoteToPartition` refuse it. Fragment on a
+  containment above it. Links in a feature map are saved without loading the partitions they lead to, from the release
+  after 2.6.0. EMF still loads them when your code goes through the map or uses `eContents()` or `eAllContents()`,
+  since it resolves a feature map's entries as it passes them; `manager.walk(root)` follows only containment.
 - **The model now lives in the manager's `ResourceSet`.** `ResourceSet`-level adapters/listeners you
   had don't move (per-`EObject` `eAdapters` do); re-attach any you need. Don't override the manager's
   `.xmi`/default resource factories.
