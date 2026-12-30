@@ -11,7 +11,7 @@ For EMF application developers, solution architects and operators.
 
 Guide revision 2.1; 21 December 2026
 
-This guide describes Tessera 2.6.0, the current release. Where a feature arrived after 2.0, the guide names the
+This guide describes Tessera 2.6.1, the current release. Where a feature arrived after 2.0, the guide names the
 release that introduced it: the save journal, eviction events and the EMF.Edit helpers arrived in 2.5.0, and 2.6.0
 added the `saved()` lifecycle callback and stricter stale-write checks. (Release 2.4.0 was never published; its
 changes shipped in 2.5.0.)
@@ -233,7 +233,7 @@ For a Maven application add:
 <dependency>
   <groupId>com.humanfactor.emf</groupId>
   <artifactId>partitioning</artifactId>
-  <version>2.6.0</version>
+  <version>2.6.1</version>
 </dependency>
 ```
 
@@ -248,7 +248,7 @@ classes, application and integration test. Start there rather than building a ne
 ```bash
 git clone https://github.com/sdybiec/Tessera.git
 cd Tessera
-git checkout v2.6.0
+git checkout v2.6.1
 cd samples/project-tracker
 mvn -q package
 mvn -q exec:java

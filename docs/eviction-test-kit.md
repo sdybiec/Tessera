@@ -17,7 +17,7 @@ The kit is in Tessera's own jar, from 2.5.0, so an application that depends on T
 <dependency>
   <groupId>com.humanfactor.emf</groupId>
   <artifactId>partitioning</artifactId>
-  <version>2.6.0</version>
+  <version>2.6.1</version>
 </dependency>
 ```
 
