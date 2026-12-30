@@ -288,7 +288,9 @@ function partition(rootResource, strategy):
 
 - `newPartitionFor(obj)` creates an `XMIResource` whose URI is derived from `obj`'s ID (§9.1) and moves `obj` into it. Because the container edge is proxy-resolving containment, moving the child does **not** detach it from its parent.
     - This requires the fragmenting containment's list to support **cross-document containment**. Dynamic models (loaded from `.ecore`) always do. **Generated** models only do when the genmodel sets `containmentProxies="true"` (EMF then emits the `.Resolving` list variant); without it the list is non-resolving and the move detaches the child, silently dropping the parent→child link. The implementation therefore **verifies the link survives each fragmenting move and fails fast** — naming the feature and the `containmentProxies` fix — rather than producing an unnavigable model. See [tutorial](tutorial.md) §0.
+    - A containment whose values a **feature map** holds can't be fragmented on either: EMF doesn't set an object's container when it resolves it from another resource through a feature map. `setStrategy` and `promoteToPartition` refuse it, and granularity control passes over it.
 - Inter-partition **cross-references** are left as proxies pointing at the target's partition URI + fragment.
+    - The save writes them without resolving, in feature maps too, where EMF's own save would resolve each entry and so load every partition a feature map links to.
 
 ### 5.3 Complexity
 

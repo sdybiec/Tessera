@@ -49,6 +49,7 @@ import com.humanfactor.emf.partitioning.concurrency.DefaultConcurrencyController
 import com.humanfactor.emf.partitioning.coordination.LeaseLockService;
 import com.humanfactor.emf.partitioning.eviction.DefaultEvictionManager;
 import com.humanfactor.emf.partitioning.eviction.EvictionManager;
+import com.humanfactor.emf.partitioning.internal.FeatureMaps;
 import com.humanfactor.emf.partitioning.validation.ResolvingDiagnostician;
 import com.humanfactor.emf.partitioning.maintenance.DefaultMaintenanceCore;
 import com.humanfactor.emf.partitioning.observability.PartitionStat;
@@ -545,8 +546,14 @@ public final class DefaultPartitionManager implements PartitionManager {
         return locked(() -> maintenanceCore.hasPendingReconciliation());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException if {@code strategy} fragments on a containment whose values a feature map holds
+     */
     @Override
     public void setStrategy(PartitioningStrategy strategy) {
+        strategy.fragmentingFeatures().forEach(FeatureMaps::refuseSplitOn);
         this.strategy = strategy;
     }
 
@@ -920,6 +927,7 @@ public final class DefaultPartitionManager implements PartitionManager {
                 if (targets.stream().allMatch(target -> bookkeeping.byRoot(target) != null)) {
                     return targets.stream().map(target -> (Partition) bookkeeping.byRoot(target)).toList(); // no change
                 }
+                targets.forEach(target -> FeatureMaps.refuseSplitOn(target.eContainmentFeature()));
                 saveCut(); // what is unsaved, first: the cut changes on a saved model
                 // The save may have left an operand's partition unloaded (it reloads nothing) or made one a partition
                 // (a fragment root added since the last save): look each up again.

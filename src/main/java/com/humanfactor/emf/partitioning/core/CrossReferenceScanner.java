@@ -26,6 +26,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.util.InternalEList;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 
+import com.humanfactor.emf.partitioning.internal.FeatureMaps;
 import com.humanfactor.emf.partitioning.uri.PartitionUriResolver;
 
 /**
@@ -81,7 +82,7 @@ final class CrossReferenceScanner {
         Map<String, URI> newUris = new HashMap<>();
         for (EObject root : moved) {
             newLocation(root, newUris);
-            for (var it = root.eAllContents(); it.hasNext(); ) {
+            for (var it = FeatureMaps.allContents(root); it.hasNext(); ) {
                 newLocation(it.next(), newUris);
             }
         }
@@ -100,7 +101,7 @@ final class CrossReferenceScanner {
         for (EObject root : moving) {
             holdPartitionOf(root, hold);
             addId(root, ids);
-            for (var it = root.eAllContents(); it.hasNext(); ) {
+            for (var it = FeatureMaps.allContents(root); it.hasNext(); ) {
                 EObject object = it.next();
                 holdPartitionOf(object, hold);
                 addId(object, ids);
@@ -135,7 +136,7 @@ final class CrossReferenceScanner {
         Map<String, URI> newUris = new HashMap<>();
         for (EObject root : moved) {
             newLocation(root, newUris);
-            for (var it = root.eAllContents(); it.hasNext(); ) {
+            for (var it = FeatureMaps.allContents(root); it.hasNext(); ) {
                 newLocation(it.next(), newUris);
             }
         }
@@ -229,7 +230,7 @@ final class CrossReferenceScanner {
         Set<EObject> subtrees = Collections.newSetFromMap(new IdentityHashMap<>());
         for (EObject root : moved) {
             if (subtrees.add(root)) { // not already inside another moved subtree
-                for (var it = root.eAllContents(); it.hasNext(); ) {
+                for (var it = FeatureMaps.allContents(root); it.hasNext(); ) {
                     subtrees.add(it.next());
                 }
             }

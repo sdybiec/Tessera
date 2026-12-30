@@ -12,6 +12,7 @@ import org.eclipse.emf.ecore.EReference;
 
 import com.humanfactor.emf.partitioning.core.DefaultPartitionManager;
 import com.humanfactor.emf.partitioning.core.Partition;
+import com.humanfactor.emf.partitioning.internal.FeatureMaps;
 
 /**
  * Default adaptive-granularity controller (spec §14). Off by default. Decides
@@ -117,6 +118,9 @@ public final class DefaultGranularityController implements GranularityController
         EObject best = null;
         int bestSize = -1;
         for (EReference containment : root.eClass().getEAllContainments()) {
+            if (FeatureMaps.holds(containment)) {
+                continue; // cannot be a partition
+            }
             for (EObject child : children(root, containment)) {
                 int size = subtreeSize(child);
                 if (size > bestSize) {
@@ -139,7 +143,7 @@ public final class DefaultGranularityController implements GranularityController
 
     private static int subtreeSize(EObject object) {
         int count = 1;
-        for (var it = object.eAllContents(); it.hasNext(); it.next()) {
+        for (var it = FeatureMaps.allContents(object); it.hasNext(); it.next()) {
             count++;
         }
         return count;
