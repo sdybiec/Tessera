@@ -23,6 +23,8 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 
+import com.humanfactor.emf.partitioning.internal.FeatureMaps;
+
 /**
  * How {@link DefaultPartitionManager} cuts the model into partitions and changes the cut (spec §5, §6.3, §14): the
  * save's reconcile, the {@link Repartition} plans a split, a merge, the reconcile, a refresh and a release build, and
@@ -617,7 +619,7 @@ final class Repartitioner {
     Map<EObject, String> captureIds(EObject root) {
         Map<EObject, String> ids = new IdentityHashMap<>();
         captureId(ids, root);
-        for (var it = root.eAllContents(); it.hasNext(); ) {
+        for (var it = FeatureMaps.allContents(root); it.hasNext(); ) {
             captureId(ids, it.next());
         }
         return ids;
@@ -684,7 +686,7 @@ final class Repartitioner {
     /** Re-set preserved ids on {@code root}'s subtree in whatever resource it now lives (§9.3). */
     private void reapplyIds(EObject root, Map<EObject, String> capturedIds) {
         reapplyId(root, capturedIds);
-        for (var it = root.eAllContents(); it.hasNext(); ) {
+        for (var it = FeatureMaps.allContents(root); it.hasNext(); ) {
             reapplyId(it.next(), capturedIds);
         }
     }

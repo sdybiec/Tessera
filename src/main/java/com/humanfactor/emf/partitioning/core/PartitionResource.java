@@ -19,8 +19,11 @@ import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.util.FeatureMap;
 import org.eclipse.emf.ecore.util.InternalEList;
+import org.eclipse.emf.ecore.xmi.XMLHelper;
 import org.eclipse.emf.ecore.xmi.XMLResource;
+import org.eclipse.emf.ecore.xmi.impl.XMIHelperImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
 
 /**
@@ -62,6 +65,22 @@ final class PartitionResource extends XMIResourceImpl {
             }
         });
         super.doSave(outputStream, derived);
+    }
+
+    /**
+     * Reads a feature map's entries as they are. EMF's save reads every other reference without resolving it, but asks
+     * a feature map for each entry with a call that resolves it, so writing one partition loaded every partition its
+     * feature maps link to. A proxy is written by the URI it carries, as {@link #doSave} derives it.
+     */
+    @Override
+    protected XMLHelper createXMLHelper() {
+        return new XMIHelperImpl(this) {
+            @Override
+            public Object getValue(EObject object, EStructuralFeature feature) {
+                Object value = super.getValue(object, feature);
+                return value instanceof FeatureMap.Internal map ? map.basicList() : value;
+            }
+        };
     }
 
     /**
