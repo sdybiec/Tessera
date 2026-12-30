@@ -13,7 +13,7 @@
   <description>Tessera — scalable EMF model partitioning. Splits a monolithic EMF/XMI
     model into disjoint, complete partitions along its containment hierarchy, loaded
     on demand. Base package: com.humanfactor.emf.partitioning.</description>
-  <url>https://github.com/sdybiec/EMF-Model-Partitioning</url>
+  <url>https://github.com/sdybiec/Tessera</url>
 
   <licenses>
     <license>
@@ -35,9 +35,9 @@
   </developers>
 
   <scm>
-    <url>https://github.com/sdybiec/EMF-Model-Partitioning</url>
-    <connection>scm:git:https://github.com/sdybiec/EMF-Model-Partitioning.git</connection>
-    <developerConnection>scm:git:https://github.com/sdybiec/EMF-Model-Partitioning.git</developerConnection>
+    <url>https://github.com/sdybiec/Tessera</url>
+    <connection>scm:git:https://github.com/sdybiec/Tessera.git</connection>
+    <developerConnection>scm:git:https://github.com/sdybiec/Tessera.git</developerConnection>
   </scm>
 
   <properties>
@@ -78,7 +78,7 @@
     <repository>
       <id>github</id>
       <name>GitHub Packages</name>
-      <url>https://maven.pkg.github.com/sdybiec/EMF-Model-Partitioning</url>
+      <url>https://maven.pkg.github.com/sdybiec/Tessera</url>
     </repository>
   </distributionManagement>
 
