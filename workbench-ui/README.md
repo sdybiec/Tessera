@@ -28,10 +28,10 @@ views use Workbench classes that may not be on Maven Central yet.
 
 ## In Eclipse
 
-The views need a Tessera bundle that exports the `workbench` package, which releases from 2.7.0 will; 2.6.0, on
+The views need a Tessera bundle that exports the `workbench` package, which releases from 2.7.0 will; 2.6.1, on
 Maven Central now, does not. Until then, build them with Maven as above. Once 2.7.0 is out, import the two plug-in
 projects (File, Import, Existing Projects into Workspace) with a target platform of Eclipse 2026-09 and Tessera 2.7.0,
-as the editor sample's `tracker-editor.target` holds 2026-09 and 2.6.0, launch an Eclipse application, and open the
+as the editor sample's `tracker-editor.target` holds 2026-09 and 2.6.1, launch an Eclipse application, and open the
 views from Window, Show View, Other, Tessera.
 
 | Project | What it is |
