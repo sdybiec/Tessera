@@ -17,7 +17,8 @@ package com.humanfactor.emf.partitioning.observability;
  * @param loadRegisterNanos time they spent registering it afterwards: the sidecar lookups a load makes, and any
  *                          eviction it starts
  * @param objectsLoaded     objects those loads brought into memory
- * @param resolves          boundary crossings: inter-partition resolutions requested
+ * @param resolves          calls to the manager's {@code resolve}; navigation that follows EMF's own proxies is not
+ *                          counted here, but the partitions it loads are in {@code loads}
  * @param resolveMisses     of those, the ones that had to load their target partition
  * @param evictions         partitions unloaded by Tessera's eviction manager
  * @param saves             partition saves

@@ -63,7 +63,7 @@
   </setupTask>
   <setupTask
       xsi:type="pde:TargetPlatformTask"
-      name="Tracker editor (Eclipse 2026-09, Tessera 2.6.1)">
+      name="Tracker editor (Eclipse 2026-09, Tessera 2.7.0)">
     <description>The editor's target platform, samples/project-tracker-editor/tracker-editor.target</description>
   </setupTask>
   <stream

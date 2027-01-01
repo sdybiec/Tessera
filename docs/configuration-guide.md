@@ -688,10 +688,13 @@ partitions to split, tiny cold ones to merge). Hints are advisory — the admini
 
 From 2.7.0, `manager.metrics()` returns the run-time counters the study found decide granularity: loads and the time
 they take, split into reading the partition and registering it (the sidecar lookups a load makes); the objects each
-load brings in; boundary crossings and how many found their partition loaded; evictions; saves; sidecar shard reads
-and the lookups served from memory; and the sidecars' memory. It lists no partitions and reads no file sizes, so
-unlike `statistics()` it is cheap enough to poll. The counts run from the manager's creation: subtract two snapshots
+load brings in; calls to `manager.resolve` and how many found their partition loaded; evictions; saves; sidecar
+shard reads and the lookups served from memory; and the sidecars' memory. It lists no partitions and reads no file
+sizes, so unlike `statistics()` it is cheap enough to poll. The counts run from the manager's creation: subtract two snapshots
 with `minus` to measure an interval.
+
+`resolves` and its hit ratio, here and in `statistics()`, count `manager.resolve` only. Navigation that follows EMF's
+own proxies into another partition is not counted there; the partitions it loads are in `loads`.
 
 `JmxMetrics.register` exports them as a JMX bean, for JConsole, VisualVM, or an agent that forwards JMX to your
 monitoring. Tessera registers nothing itself, and the bundle imports JMX optionally.
@@ -712,9 +715,9 @@ Read them together:
 
 | Signal | Source | What it tells you |
 |---|---|---|
-| **objects per load** | `meanObjectsPerLoad()` | how much each crossing brings in: large ⇒ partitions coarser than reads need. |
+| **objects per load** | `meanObjectsPerLoad()` | how much each load brings in: large ⇒ partitions coarser than reads need. |
 | **load time** | `meanLoadMillis()`, `loadReadNanos` / `loadRegisterNanos` | what a miss costs; registration time that rivals reading points at the sidecars. |
-| **resolve hit ratio** | `resolveHitRatio()` | as `cacheHitRatio()` above, over an interval. |
+| **resolve hit ratio** | `resolveHitRatio()` | as `cacheHitRatio()` above, over an interval: of `manager.resolve` calls, those that loaded nothing. |
 | **evictions** against **loads** | `evictions()`, `loads()` | close together ⇒ the budget is too small for the working set (thrashing). |
 | **sidecar hit ratio** | `sidecarHitRatio()`, `sidecarShardReads()` | low ⇒ the sidecar memory budget is too small for the partitions in use. |
 

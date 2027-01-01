@@ -12,7 +12,7 @@
  * split/merge hints.
  *
  * <p>{@link com.humanfactor.emf.partitioning.observability.PartitioningMetrics} is the
- * manager's run-time counters (loads and their time, objects loaded, boundary crossings,
+ * manager's run-time counters (loads and their time, objects loaded, {@code resolve} calls,
  * evictions, saves, sidecar shard reads and hits), with no per-partition rows, cheap enough to
  * poll; {@link com.humanfactor.emf.partitioning.observability.JmxMetrics} exports them as an
  * opt-in JMX bean. Micrometer and OpenTelemetry binders can read the same snapshot.
