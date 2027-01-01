@@ -81,6 +81,7 @@ primary metrics, thresholds and analysis are fixed by it, and any later change i
 | 2026-11-30 | **Monolith with IDs:** the monolith is saved with UUIDs, like Tessera's partitions. This is a deliberate change from the existing harnesses, so new numbers are not directly comparable with the README's. |
 | 2026-11-30 | **Output:** smoke runs write under `target/`; only full runs write to `docs/research/results/raw/`. A full run allowed on a dirty tree is marked `-dirty`. Run metadata is `environment.json` (not CSV). |
 | 2026-11-30 | **Memory method:** settled heap via repeated `System.gc()` and `MemoryMXBean`, GC deltas from `GarbageCollectorMXBean`s, and RSS where available ([Measurement methods](#measurement-methods)). `-XX:+AlwaysPreTouch` is dropped, because it makes RSS track the heap size. |
+| 2027-01-01 | **The equivalence gate passes on `main` for 2.7.0** ([findings](#findings), twenty-eighth round; raw data in `results/raw/2027-01-01-21a25fa/`): 20,000 sequences on `21a25fa`, every cell clean. The first round on the run-time metrics (#218), the access listener (#219) and feature maps saved without loading what they link to (#225). |
 
 ## The claim under test
 
@@ -1509,6 +1510,15 @@ and the undo history holding only what a command changed (#204), 2026-12-18
 on code with both, and the one the next release is gated on. **Every cell clean**: 20,000 sequences, 1,849,699
 operations applied, 440,242 comparisons, 47,088 injected write faults and 7,763 read faults, 11,077 commits by
 another session and 1,405 conflicts, no divergence and no failed fork.
+
+**Twenty-eighth round, `main` for 2.7.0.** On `21a25fa`, `main` after 2.6.1's version was stated there, 2027-01-01
+([raw data](results/raw/2027-01-01-21a25fa/)). Since round 27 the load path counts and times loads (#218), lookups
+tell access listeners (#219), and saves, splits, merges and moves read a feature map's entries without resolving them
+(#225). **Every cell clean**: 20,000 sequences, 1,848,528 operations applied, 439,533 comparisons, 46,243 injected
+write faults and 7,421 read faults, 11,115 commits by another session and 1,414 conflicts, no divergence and no failed
+fork. The property installs no access listener and its model has no feature map, so those two have their own tests
+(`PartitionAccessListenerTest`, `FeatureMapTest`); the round covers what their changes do to every other model. The
+2.7.0 release's compiled code is this commit's.
 
 ## Confirmatory results
 
