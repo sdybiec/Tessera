@@ -1,9 +1,10 @@
 # Tessera Workbench
 
 For **developers** choosing how to partition a model, and **operators** checking a stored one. The workbench is a
-set of tools in the core library. This page covers what is available from 2.3.0: a profile of how a model would
-split under candidate fragmenting references, an inspection of what a store holds, a synthetic *twin* of a model at
-any size, and a bench that measures what different settings do to workloads on a model. The full plan is in the
+set of tools in the core library. From 2.3.0 it has a profile of how a model would split under candidate fragmenting
+references, an inspection of what a store holds, a synthetic *twin* of a model at any size, and a bench that measures
+what different settings do to workloads on a model. 2.7.0 adds recording an application's workload and replaying it,
+workload mixes, a simulator, profiles of stored models, and Eclipse views. The full plan is in the
 [workbench proposal](research/proposal-workbench.md).
 
 None of the commands writes to an existing store or changes a model; `twin` and `export` write only the file they
@@ -23,7 +24,7 @@ mvn -q compile exec:java -Dexec.mainClass=com.humanfactor.emf.partitioning.workb
 From your own project, put Tessera and EMF on the classpath and run the same class:
 
 ```bash
-java -cp "partitioning-2.3.0.jar:<EMF jars>" com.humanfactor.emf.partitioning.workbench.Workbench --help
+java -cp "partitioning-2.7.0.jar:<EMF jars>" com.humanfactor.emf.partitioning.workbench.Workbench --help
 ```
 
 The exit status is 0 on success, 1 when `inspect` has findings, and 2 on a usage or input error, so either command
@@ -353,7 +354,8 @@ The Workbench's Eclipse views are plug-ins in this repository's
 findings. Its toolbar opens a store directory, reads it again, and saves the HTML report. Like `inspect`, it loads no
 partition and changes nothing. The second, **Tessera Profile**, shows what `profile` reports for a model file and the
 candidates you type, and saves its HTML report too. The views need a Tessera bundle that exports the `workbench`
-package, as releases do from 2.7.0; until then, build them from the repository, as the folder's README describes.
+package, as releases do from 2.7.0. They are not published themselves: build them from the repository, as the
+folder's README describes.
 
 ## From code
 

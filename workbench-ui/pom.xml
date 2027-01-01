@@ -18,7 +18,7 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <tycho.version>4.0.13</tycho.version>
-    <tessera.version>2.6.1</tessera.version>
+    <tessera.version>2.7.0</tessera.version>
     <eclipse.release>https://download.eclipse.org/releases/2026-09/</eclipse.release>
   </properties>
   <repositories>

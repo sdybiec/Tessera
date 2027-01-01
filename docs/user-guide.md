@@ -9,11 +9,12 @@
 
 For EMF application developers, solution architects and operators.
 
-Guide revision 2.1; 21 December 2026
+Guide revision 2.2; 1 January 2027
 
-This guide describes Tessera 2.6.1, the current release. Where a feature arrived after 2.0, the guide names the
-release that introduced it: the save journal, eviction events and the EMF.Edit helpers arrived in 2.5.0, and 2.6.0
-added the `saved()` lifecycle callback and stricter stale-write checks. (Release 2.4.0 was never published; its
+This guide describes Tessera 2.7.0, the current release. Where a feature arrived after 2.0, the guide names the
+release that introduced it: the save journal, eviction events and the EMF.Edit helpers arrived in 2.5.0, 2.6.0 added
+the `saved()` lifecycle callback and stricter stale-write checks, and 2.7.0 added run-time metrics and most of the
+Workbench. (Release 2.4.0 was never published; its
 changes shipped in 2.5.0.)
 
 ![Work with the pieces. Preserve the whole.: A tessellated portfolio remains an integrated mosaic. A subset of its tiles becomes the active working set.](user-guide/figures/01-tessera-mosaic.svg)
@@ -182,7 +183,7 @@ small-edit saving versus the monolith for these specific experiments. Hand split
 and can be faster than Tessera; automation is Tessera's value above that baseline. The memory of the split variants
 still increases with partition count. The retained-heap experiment used configured eviction; its savings are not
 guaranteed for a whole-model pass with eviction disabled. These are reported benchmark results, not universal
-speedups, absolute heap limits or independently reproduced results for release 2.6.0. Re-measure with your own access
+speedups, absolute heap limits or independently reproduced results for release 2.7.0. Re-measure with your own access
 patterns, partition sizes, storage and JVM.
 
 ![Published performance comparison: Reported retained heap, cold-open latency and one-object edit/save latency compare monolithic EMF, manually partitioned EMF and Tessera.](user-guide/figures/06-benchmark-comparison.svg)
@@ -233,7 +234,7 @@ For a Maven application add:
 <dependency>
   <groupId>com.humanfactor.emf</groupId>
   <artifactId>partitioning</artifactId>
-  <version>2.6.1</version>
+  <version>2.7.0</version>
 </dependency>
 ```
 
@@ -248,7 +249,7 @@ classes, application and integration test. Start there rather than building a ne
 ```bash
 git clone https://github.com/sdybiec/Tessera.git
 cd Tessera
-git checkout v2.6.1
+git checkout v2.7.0
 cd samples/project-tracker
 mvn -q package
 mvn -q exec:java
@@ -314,7 +315,7 @@ are in these packages, all under `com.humanfactor.emf.partitioning`:
 | `store` | `LocalFileSystemStore`, `S3PartitionStore`, `HttpS3Api` |
 | `concurrency` | `ConflictException` |
 | `coordination` | `ObjectStoreLeaseLockService` |
-| `observability` | `PartitioningStatistics`, `StatisticsReport` |
+| `observability` | `PartitioningStatistics`, `StatisticsReport`, `PartitioningMetrics`, `JmxMetrics` |
 | `granularity` | `DefaultGranularityController` |
 | `edit` | `TesseraEditingDomain`, `HoldingCommandStack`, `ReportingCommandStack`, `ShownPartitions`, `EvictionRefresher`, `TesseraEditorSupport` |
 | `jface` | `ObjectIdComparer` |
@@ -1028,6 +1029,8 @@ reverse-reference index locates referrers, and the location index locates reloca
 
 #### Upgrading
 
+- **To 2.7:** nothing to change; 2.5, 2.6 and 2.7 share a store. 2.6.1 began refusing a strategy that fragments on a
+  containment whose values a feature map holds, with an `IllegalArgumentException`: choose a containment above it.
 - **To 2.6:** nothing changes in the store, which 2.5 and 2.6 share. A write to a one-way reference on a dead copy now
   throws `StaleObjectException` (in 2.5 it was lost with no error). Under EMF Transaction, `HistoryCommandStack` holds
   for undo only the partitions a command changed.
@@ -1060,6 +1063,10 @@ hit ratio of 1.0 with no resolves is not evidence of a healthy cache. Because pa
 it is not necessarily the persisted total for a cold session. The source's persisted file-size statistics use local
 files; for S3 collect backend size, request counts and latency separately.
 
+Since 2.7.0, `manager.metrics()` returns counters cheap enough to poll: loads and their time, objects loaded,
+evictions, saves, and sidecar reads and memory. `JmxMetrics.register(manager::metrics, "name")` exports them as a JMX
+bean. See the [configuration guide](configuration-guide.md#run-time-metrics-and-jmx).
+
 | Signal | Likely interpretation | First adjustment |
 |---|---|---|
 | Rising resolve misses / low hit ratio | Poor locality or small cache | Co-locate related objects; measure larger budget |
@@ -1086,15 +1093,18 @@ files; for S3 collect backend size, request counts and latency separately.
 ### 16. Evaluate with Tessera Workbench
 
 The Workbench command-line tool has been part of Tessera since
-[2.3.0](https://github.com/sdybiec/Tessera/releases/tag/v2.3.0). It has four commands; `inspect` and `profile` can
-also write a self-contained HTML report (`--html <file>`).
+[2.3.0](https://github.com/sdybiec/Tessera/releases/tag/v2.3.0); 2.7.0 added `export`, `fit` and `simulate`, and the
+bench's mixes and trace replay. `inspect` and `profile` can also write a self-contained HTML report (`--html <file>`).
 
 | Command | Purpose |
 |---|---|
-| profile | Compare candidate containment cuts, partition-size distribution and reference crossing rates |
+| profile | Compare candidate containment cuts, partition-size distribution and reference crossing rates, on a model file or a stored model |
 | inspect | Read a local stored model's partitions, catalog and indexes; report mismatches without repairing |
 | twin | Generate synthetic test models with similar structural statistics, at a selected scale |
-| bench | Compare candidate cuts and eviction budgets using generic fresh-JVM workloads |
+| bench | Compare candidate cuts and eviction budgets in fresh JVMs, using generic workloads, a mix you describe (`--mix`) or a recorded trace (`--trace`) |
+| export | Write a stored model as one XMI file, keeping its object IDs |
+| fit | Fit a mix to a recorded trace |
+| simulate | Estimate the loads of a mix for many cuts and budgets, to choose which to bench |
 
 For example, from a checkout of the corresponding release:
 
@@ -1104,8 +1114,9 @@ mvn -q compile exec:java \
   "-Dexec.args=inspect /path/to/store"
 ```
 
-The bench uses its own work directory and local stores; it is not yet a capture/replay profiler for arbitrary
-application workloads or an S3 benchmark. The twin models structure statistically, not all domain validators,
+The bench uses its own work directory and local stores; it is not an S3 benchmark. `TraceRecorder` records an
+application's lookups across partitions and its saves, which the bench replays; reads within a loaded partition and
+the changes themselves are not recorded. The twin models structure statistically, not all domain validators,
 reference hubs or original values. Use it to narrow options and benchmark under realistic conditions. See [Workbench
 guide](workbench.md).
 
@@ -1154,7 +1165,5 @@ guarantees.
 | [Javadoc](https://sdybiec.github.io/Tessera/api/) | You need exact public method signatures |
 | [Contribution guide](../CONTRIBUTING.md) | You want to run the larger test suites, codegen or docs build |
 
-**Review scope:** Revision 2.1 applies an editorial review of 2.0. This revision was checked against Tessera 2.6.0's
-source, tests and documentation. The performance
-figures are the study's, measured on release 2.0.1. The code examples were checked against the current API but not run
-as written; the tested versions are in the tutorial, the configuration guide and the sample.
+**Review scope:** Checked against Tessera 2.6.0, updated for 2.7.0. Performance was measured on 2.0.1. Code examples
+were checked against the API, not run.

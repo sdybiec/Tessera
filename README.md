@@ -74,7 +74,7 @@ needs only the dependency, with no repository entry and no token:
 <dependency>
   <groupId>com.humanfactor.emf</groupId>
   <artifactId>partitioning</artifactId>
-  <version>2.6.1</version>
+  <version>2.7.0</version>
 </dependency>
 ```
 
@@ -82,6 +82,11 @@ From 2.0.0 the jar is also an **OSGi bundle**, `com.humanfactor.emf.partitioning
 and Equinox applications. It imports only EMF packages (common, ecore and ecore.xmi, as in
 Eclipse 2025-09 or later) and needs Java 17. It exports the framework packages; `internal`,
 `examples`, `demo`, `benchmark` and `workload` stay inside the bundle.
+
+**Upgrading to 2.7**: nothing to change, in code or in the store, which 2.5, 2.6 and 2.7 share. 2.7 adds the
+[Workbench](docs/workbench.md)'s new commands, run-time metrics with an opt-in JMX bean
+([configuration guide](docs/configuration-guide.md)), and a listener told of lookups across partitions. The bundle now
+exports the `workbench` package too.
 
 **Upgrading to 2.6.1**: nothing to change, unless a strategy fragments on a containment whose values a feature map
 holds. That lost the objects' containers and is now refused with an `IllegalArgumentException`.
@@ -368,7 +373,7 @@ String report = StatisticsReport.text(stats);                      // summary + 
 
 ## Status
 
-**2.6.1** implements the [specification](docs/emf-model-partitioning-spec.md) end to end, with
+**2.7.0** implements the [specification](docs/emf-model-partitioning-spec.md) end to end, with
 every component built and tested. What it does:
 
 - **Partitioning.** A model is split into partition files at the boundaries a strategy names

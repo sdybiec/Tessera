@@ -20,7 +20,7 @@ CI checks that what is checked in is what it makes.
 ## Building
 
 Tycho builds the plug-ins against the Eclipse 2026-09 release, which needs Java 21. Tessera's bundle comes from
-Maven: the version `tessera.version` names in `pom.xml`, 2.6.1, which Maven resolves from Maven Central, so the
+Maven: the version `tessera.version` names in `pom.xml`, 2.7.0, which Maven resolves from Maven Central, so the
 sample builds as is:
 
 ```bash

@@ -8,7 +8,7 @@
   Keep it in step with pom.xml: the release repository with <eclipse.release>, and Tessera's version with
   <tessera.version>.
 -->
-<target name="Tracker editor (Eclipse 2026-09, Tessera 2.6.1)" sequenceNumber="1">
+<target name="Tracker editor (Eclipse 2026-09, Tessera 2.7.0)" sequenceNumber="1">
   <locations>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true"
         type="InstallableUnit">
@@ -25,7 +25,7 @@
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>partitioning</artifactId>
-          <version>2.6.1</version>
+          <version>2.7.0</version>
           <type>jar</type>
         </dependency>
       </dependencies>

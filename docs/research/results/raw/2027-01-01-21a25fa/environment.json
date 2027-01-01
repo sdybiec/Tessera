@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "run_id": "2027-01-01-21a25fa",
+  "profile": "full",
+  "start_time": "2027-01-01T21:31:55.641953060Z",
+  "end_time": "2027-01-01T22:40:00.675308114Z",
+  "git": {
+    "commit": "21a25fae8565e0149a16e8eae3c66b41abf7e4b8",
+    "short_commit": "21a25fa",
+    "dirty": false,
+    "dirty_override": false,
+    "dirty_paths": []
+  },
+  "seeds": {
+    "run": 1,
+    "order": -7046029254386353130,
+    "bootstrap": 38,
+    "data": 1
+  },
+  "jdk": {
+    "vendor": "Ubuntu",
+    "version": "21.0.13.1",
+    "runtime_version": "21.0.13.1+2-1-24.04.1-Ubuntu",
+    "vm_name": "OpenJDK 64-Bit Server VM",
+    "vm_version": "21.0.13.1+2-1-24.04.1-Ubuntu"
+  },
+  "jvm": {
+    "equal": {
+      "requested_flags": [
+        "-Xms1g",
+        "-Xmx1g",
+        "-XX:+UseG1GC",
+        "-XX:+ExitOnOutOfMemoryError"
+      ],
+      "forks": 8,
+      "fork_flags": [
+        "-Xms1g",
+        "-Xmx1g",
+        "-XX:+UseG1GC",
+        "-XX:+ExitOnOutOfMemoryError"
+      ],
+      "fork_flags_consistent": true,
+      "xms": "1g",
+      "xmx": "1g",
+      "gc": "G1",
+      "collectors": [
+        "G1 Young Generation (pause)",
+        "G1 Concurrent GC (concurrent)",
+        "G1 Old Generation (pause)"
+      ],
+      "heap_max_bytes": 1073741824
+    },
+    "large": {
+      "requested_flags": [
+        "-Xms12g",
+        "-Xmx12g",
+        "-XX:+UseG1GC",
+        "-XX:+ExitOnOutOfMemoryError"
+      ],
+      "forks": 0,
+      "fork_flags": [],
+      "fork_flags_consistent": true,
+      "xms": "12g",
+      "xmx": "12g",
+      "gc": "G1",
+      "collectors": [],
+      "heap_max_bytes": null
+    },
+    "prepare_series": "large",
+    "removed_environment_variables": [
+      "JAVA_TOOL_OPTIONS",
+      "_JAVA_OPTIONS"
+    ]
+  },
+  "host": {
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "logical_processors": 4,
+    "total_memory_bytes": 14338281472,
+    "os_name": "Linux",
+    "os_version": "6.18.44-fc-v5796",
+    "os_arch": "amd64",
+    "os_release": "Ubuntu 24.04.5 LTS"
+  },
+  "storage": {
+    "work_directory_filesystem": "ext4",
+    "results_directory_filesystem": "ext4"
+  },
+  "software": {
+    "emf": {
+      "org.eclipse.emf.common": "2.43.0.v20250629-1403",
+      "org.eclipse.emf.ecore": "2.40.0.v20250803-1633",
+      "org.eclipse.emf.ecore.xmi": "2.39.0.v20250414-1351"
+    },
+    "tessera_version": "2.6.1"
+  },
+  "memory_method": {
+    "heap": "System.gc() + 50 ms pause, repeated until two consecutive MemoryMXBean heap-used readings each change by <= max(1%, 256 KiB), at most 10 rounds",
+    "gc": "GarbageCollectorMXBean count and time deltas over the measured window; collectors named *Concurrent*/*Cycles* reported as concurrent, the rest as pause",
+    "process_memory": "/proc/self/status VmRSS and VmHWM"
+  },
+  "runner": {
+    "experiments": [
+      "equivalence"
+    ],
+    "configurations": 8,
+    "forks_per_configuration": [
+      1
+    ],
+    "fork_timeout_seconds": 3600,
+    "measurement_forks_succeeded": 8,
+    "parallel_forks": 4,
+    "implementations": [
+      "dynamic"
+    ],
+    "bookkeepings": [
+      "map"
+    ],
+    "sidecars": [
+      "properties"
+    ],
+    "only": [],
+    "failures": 0,
+    "measurement_rows": 136
+  }
+}
