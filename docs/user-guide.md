@@ -1029,6 +1029,8 @@ reverse-reference index locates referrers, and the location index locates reloca
 
 #### Upgrading
 
+- **To 2.7:** nothing to change; 2.5, 2.6 and 2.7 share a store. 2.6.1 began refusing a strategy that fragments on a
+  containment whose values a feature map holds, with an `IllegalArgumentException`: choose a containment above it.
 - **To 2.6:** nothing changes in the store, which 2.5 and 2.6 share. A write to a one-way reference on a dead copy now
   throws `StaleObjectException` (in 2.5 it was lost with no error). Under EMF Transaction, `HistoryCommandStack` holds
   for undo only the partitions a command changed.
@@ -1163,7 +1165,5 @@ guarantees.
 | [Javadoc](https://sdybiec.github.io/Tessera/api/) | You need exact public method signatures |
 | [Contribution guide](../CONTRIBUTING.md) | You want to run the larger test suites, codegen or docs build |
 
-**Review scope:** Revision 2.1 applied an editorial review of 2.0 and was checked against Tessera 2.6.0's source,
-tests and documentation. Revision 2.2 updates the versions, monitoring and Workbench sections for 2.7.0. The performance
-figures are the study's, measured on release 2.0.1. The code examples were checked against the current API but not run
-as written; the tested versions are in the tutorial, the configuration guide and the sample.
+**Review scope:** Checked against Tessera 2.6.0, updated for 2.7.0. Performance was measured on 2.0.1. Code examples
+were checked against the API, not run.
